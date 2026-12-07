@@ -1,6 +1,6 @@
 # secretbase (development version)
 
-* `yamlenc()` and `yamldec()` add minimal YAML encoding and decoding for block mappings, sequences and scalar values.
+* `yamlenc()` and `yamldec()` convert R objects to and from a subset of YAML 1.2, including nested data, multi-line strings, flow collections, and common escapes.
 
 # secretbase 1.3.1
 
