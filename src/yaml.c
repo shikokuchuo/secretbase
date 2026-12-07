@@ -1502,7 +1502,7 @@ static void yaml_encode_sequence(nano_buf *buf, SEXP x, const int indent) {
 
 static void yaml_encode_mapping(nano_buf *buf, SEXP x, const int indent) {
   R_xlen_t n = XLENGTH(x);
-  SEXP names = Rf_getAttrib(x, R_NamesSymbol);
+  SEXP names = PROTECT(Rf_getAttrib(x, R_NamesSymbol));
   for (R_xlen_t i = 0; i < n; i++) {
     if (i > 0) nano_buf_char(buf, '\n');
     yaml_encode_indent(buf, indent);
@@ -1517,6 +1517,7 @@ static void yaml_encode_mapping(nano_buf *buf, SEXP x, const int indent) {
       yaml_encode_value(buf, val, indent + 2);
     }
   }
+  UNPROTECT(1);
 }
 
 static void yaml_encode_scalar(nano_buf *buf, SEXP x) {
