@@ -1,6 +1,6 @@
 # SHAKE256 Extendable Output Function
 
-Returns a SHAKE256 hash of the supplied object or file.
+Returns a SHAKE256 hash of an object or file.
 
 ## Usage
 
@@ -12,69 +12,56 @@ shake256(x, bits = 256L, convert = TRUE, file)
 
 - x:
 
-  object to hash. A character string or raw vector (without attributes)
-  is hashed as is. All other objects are stream hashed using native R
+  object to hash. Character strings and raw vectors without attributes
+  are hashed directly. Other objects are stream-hashed using R
   serialization.
 
 - bits:
 
-  integer output size of the returned hash. Value must be between `8`
-  and `2^24`.
+  integer output size, from `8` to `2^24`.
 
 - convert:
 
-  logical `TRUE` to convert the hash to its hex representation as a
-  character string, `FALSE` to return directly as a raw vector, or `NA`
-  to return as a vector of (32-bit) integers.
+  logical `TRUE` for a hex string, `FALSE` for a raw vector, or `NA` for
+  an integer vector.
 
 - file:
 
-  character file name / path. If specified, `x` is ignored. The file is
-  stream hashed, and the file can be larger than memory.
+  character file path. If supplied, `x` is ignored. Files are
+  stream-hashed and can be larger than memory.
 
 ## Value
 
-A character string, raw or integer vector depending on `convert`.
+A character string, raw vector or integer vector, as set by `convert`.
 
 ## Details
 
-To produce single integer values suitable for use as random seeds for
-R's pseudo random number generators (RNGs), set `bits` to `32` and
-`convert` to `NA`.
+Use `bits = 32L` and `convert = NA` to produce an integer random seed.
 
-## R Serialization Stream Hashing
+## Serialization
 
-Where this is used, serialization is always version 3 big-endian
-representation and the headers (containing R version and native encoding
-information) are skipped to ensure portability across platforms.
-
-As hashing is performed in a streaming fashion, there is no
-materialization of, or memory allocation for, the serialized object.
+Objects use R serialization version 3 (big-endian), without the version
+and encoding headers, for portability across platforms. Serialization
+streams directly into the hash without allocating the serialized object.
 
 ## References
 
-This implementation is based on one by 'The Mbed TLS Contributors' under
-the 'Mbed TLS' Trusted Firmware Project at
+Based on Mbed TLS by 'The Mbed TLS Contributors':
 <https://www.trustedfirmware.org/projects/mbed-tls>.
 
 ## Examples
 
 ``` r
-# SHAKE256 hash as character string:
 shake256("secret base")
 #> [1] "995ebac18dbfeb170606cbbc0f2accce85db4db0dcf4fbe4d3efaf8ccf4e0a94"
-
-# SHAKE256 hash as raw vector:
 shake256("secret base", convert = FALSE)
 #>  [1] 99 5e ba c1 8d bf eb 17 06 06 cb bc 0f 2a cc ce 85 db 4d b0 dc f4 fb e4 d3
 #> [26] ef af 8c cf 4e 0a 94
-
-# SHAKE256 hash to integer:
 shake256("secret base", bits = 32L, convert = NA)
 #> [1] -1044750695
 
-# SHAKE256 hash a file:
-file <- tempfile(); cat("secret base", file = file)
+file <- tempfile()
+cat("secret base", file = file)
 shake256(file = file)
 #> [1] "995ebac18dbfeb170606cbbc0f2accce85db4db0dcf4fbe4d3efaf8ccf4e0a94"
 unlink(file)

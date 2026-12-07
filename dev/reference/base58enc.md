@@ -1,7 +1,7 @@
-# Base58 Encode
+# Base58 Encoding
 
-Encodes a character string, raw vector or other object to base58
-encoding with a 4-byte checksum suffix.
+Encodes an object to base58 with a 4-byte double-SHA-256 checksum and no
+version byte.
 
 ## Usage
 
@@ -17,27 +17,21 @@ base58enc(x, convert = TRUE)
 
 - convert:
 
-  logical `TRUE` to encode to a character string or `FALSE` to a raw
-  vector.
+  logical `TRUE` for a character string or `FALSE` for a raw vector.
 
 ## Value
 
-A character string or raw vector depending on the value of `convert`.
+A character string or raw vector, as set by `convert`.
 
 ## Details
 
-Adds a 4-byte checksum suffix (double SHA-256) to the data before base58
-encoding. Note: does not include a version byte prefix (unlike Bitcoin
-Base58Check).
-
-A character string or raw vector (with no attributes) is encoded as is,
-whilst all other objects are first serialized (using R serialisation
-version 3, big-endian representation).
+Character strings and raw vectors without attributes are encoded
+directly. Other objects use R serialization version 3 (big-endian).
 
 ## References
 
-This implementation is based on 'libbase58' by Luke Dashjr under the MIT
-licence at <https://github.com/luke-jr/libbase58>.
+Based on 'libbase58' by Luke Dashjr:
+<https://github.com/luke-jr/libbase58>.
 
 ## See also
 
@@ -51,5 +45,5 @@ base58enc("secret base")
 base58enc(as.raw(c(1L, 2L, 4L)), convert = FALSE)
 #> [1] 33 44 56 41 66 71 55 64 77
 base58enc(data.frame())
-#> [1] "Z8bXTedt3w8U2KHiu7WH2MswsjzBGynwW55sFsbxeHE6UhNFc7end5TXRPcQxrkPMcMtPbR7Ncb5eQxnz4c4pHzgD9mtMRgz5aW1q6c2VnCKBrb5hf6YFdkqCN5D1vKBt9HrWb6VnR8UYAmyPFiwVPSGGEWbQ1EdpZX6N5j8sF3vciQ46Wg4zKvu6pRmsXzpVDj9prCwtz"
+#> [1] "Z8bXTedt3w8U2RnVmN2CwQTBjJc27kcDbM4yYidsG3bSe6VYmeUiKKPg2mHStvqTdustGg5RHFrhFSvmcsDBG21oKmVtFgav4oJRPHoahpmNRYMHqocDmoXtqbqtHQPzwBQC42cXYa7hc1iFw6jrg9yNVP7fj567rZauJhonehJtZbHuLRs2wG11qcMrW4GXmnKYic8VJR"
 ```

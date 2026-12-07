@@ -1,7 +1,7 @@
-# CBOR Encode
+# CBOR Encoding
 
-Encode an R object to CBOR (Concise Binary Object Representation, RFC
-8949) format.
+Encodes an R object to Concise Binary Object Representation (CBOR, RFC
+8949).
 
 ## Usage
 
@@ -13,38 +13,19 @@ cborenc(x)
 
 - x:
 
-  R object to encode. Supported types: NULL, logical, integer, double,
-  character, raw vectors, and lists (named lists become CBOR maps,
-  unnamed become CBOR arrays).
+  a `NULL`, logical, integer, double, character or raw vector, or list.
 
 ## Value
 
-A raw vector containing the CBOR-encoded data.
+A raw vector containing CBOR data.
 
 ## Details
 
-This implementation supports a minimal CBOR subset:
+Named lists encode as maps and unnamed lists as arrays. Length-one
+vectors encode as scalars and longer vectors as arrays. `NA` encodes as
+undefined. Atomic vector names are ignored.
 
-- Unsigned and negative integers
-
-- Float64
-
-- Byte strings (raw vectors)
-
-- Text strings (UTF-8)
-
-- Simple values: false, true, null, undefined
-
-- Arrays (unnamed lists/vectors)
-
-- Maps (named lists)
-
-Scalars (length-1 vectors) encode as CBOR primitives; longer vectors
-encode as CBOR arrays. NA values encode as CBOR undefined. Names on
-atomic vectors are ignored.
-
-Note: atomic vectors do not round-trip perfectly as CBOR arrays decode
-to lists. Named lists round-trip correctly as CBOR maps.
+CBOR arrays decode as lists, so atomic vectors do not round-trip.
 
 ## See also
 
@@ -53,11 +34,8 @@ to lists. Named lists round-trip correctly as CBOR maps.
 ## Examples
 
 ``` r
-# Encode a named list (becomes CBOR map)
 cborenc(list(a = 1L, b = "hello"))
 #>  [1] a2 61 61 01 61 62 65 68 65 6c 6c 6f
-
-# Round-trip
 cbordec(cborenc(list(x = TRUE, y = as.raw(1:3))))
 #> $x
 #> [1] TRUE

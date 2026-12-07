@@ -2,6 +2,12 @@
 
 ## secretbase (development version)
 
+- [`yamlenc()`](https://shikokuchuo.net/secretbase/dev/reference/yamlenc.md)
+  and
+  [`yamldec()`](https://shikokuchuo.net/secretbase/dev/reference/yamldec.md)
+  convert R objects to and from a subset of YAML 1.2, including nested
+  data, multi-line strings, flow collections, and common escapes.
+
 ## secretbase 1.3.1
 
 CRAN release: 2026-09-25

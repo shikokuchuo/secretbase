@@ -1,7 +1,7 @@
-# Base58 Decode
+# Base58 Decoding
 
-Decodes a character string or raw vector from base58 encoding with
-checksum.
+Decodes base58 data and validates its 4-byte double-SHA-256 checksum. No
+version byte is expected.
 
 ## Usage
 
@@ -13,33 +13,25 @@ base58dec(x, convert = TRUE)
 
 - x:
 
-  a character string or raw vector containing base58 encoded data.
+  a character string or raw vector containing base58 data.
 
 - convert:
 
-  logical `TRUE` to convert back to a character string, `FALSE` to
-  convert back to a raw vector or `NA` to decode and then unserialize
-  back to the original object.
+  logical `TRUE` for a character string, `FALSE` for a raw vector, or
+  `NA` to unserialize the decoded object.
 
 ## Value
 
-A character string, raw vector, or other object depending on the value
-of `convert`.
+A character string, raw vector or other object, as set by `convert`.
 
 ## Details
 
-The 4-byte checksum suffix is verified using double SHA-256 and an error
-is raised if validation fails. Note: does not expect a version byte
-prefix (unlike Bitcoin Base58Check).
-
-The value of `convert` should be set to `TRUE`, `FALSE` or `NA` to be
-the reverse of the 3 encoding operations (for strings, raw vectors and
-arbitrary objects), in order to return the original object.
+Use the `convert` value that reverses the original encoding.
 
 ## References
 
-This implementation is based on 'libbase58' by Luke Dashjr under the MIT
-licence at <https://github.com/luke-jr/libbase58>.
+Based on 'libbase58' by Luke Dashjr:
+<https://github.com/luke-jr/libbase58>.
 
 ## See also
 

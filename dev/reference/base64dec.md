@@ -1,7 +1,6 @@
-# Base64 Decode
+# Base64 Decoding
 
-Decodes a character string, raw vector or other object from base64
-encoding.
+Decodes an object from base64.
 
 ## Usage
 
@@ -17,35 +16,27 @@ base64dec(x, convert = TRUE, url = FALSE)
 
 - convert:
 
-  logical `TRUE` to convert back to a character string, `FALSE` to
-  convert back to a raw vector or `NA` to decode and then unserialize
-  back to the original object.
+  logical `TRUE` for a character string, `FALSE` for a raw vector, or
+  `NA` to unserialize the decoded object.
 
 - url:
 
-  logical `TRUE` to use the URL- and filename-safe base64url alphabet
-  without padding, or `FALSE` (the default) for standard base64.
+  logical `TRUE` for unpadded base64url (RFC 4648 section 5), which uses
+  `-` and `_` instead of `+` and `/`, or `FALSE` for standard base64.
 
 ## Value
 
-A character string, raw vector, or other object depending on the value
-of `convert`.
+A character string, raw vector or other object, as set by `convert`.
 
 ## Details
 
-The value of `convert` should be set to `TRUE`, `FALSE` or `NA` to be
-the reverse of the 3 encoding operations (for strings, raw vectors and
-arbitrary objects), in order to return the original object.
-
-Set `url = TRUE` to decode the URL- and filename-safe variant (RFC 4648
-section 5), which expects the `-` and `_` alphabet without padding;
-inputs containing `+`, `/` or `=` are then rejected. The value of `url`
-must match the variant used to encode.
+Use the `convert` value that reverses the original encoding. The `url`
+value must also match. Base64url input must use `-` and `_` without
+padding; `+`, `/` and `=` are rejected.
 
 ## References
 
-This implementation is based that by 'The Mbed TLS Contributors' under
-the 'Mbed TLS' Trusted Firmware Project at
+Based on Mbed TLS by 'The Mbed TLS Contributors':
 <https://www.trustedfirmware.org/projects/mbed-tls>.
 
 ## See also
