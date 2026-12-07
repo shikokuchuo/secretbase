@@ -299,13 +299,14 @@ yamlenc <- function(x) .Call(secretbase_yamlenc, x)
 #'
 #' @section YAML non-conformance:
 #' \itemize{
-#'   \item Invalid or unsupported YAML returns an empty list.
+#'   \item Invalid or unsupported YAML returns an empty list, so a top-level empty
+#'     sequence is indistinguishable from a failed decode.
 #'   \item NUL escapes (`\\0`, `\\x00`, `\\u0000` and `\\U00000000`) are unsupported
 #'     because R strings cannot contain NUL.
 #'   \item Anchors, aliases, tags, directives, complex keys and multiple documents
 #'     are unsupported.
 #'   \item Mapping keys must be strings. Duplicate keys are preserved.
-#'   \item Nesting is limited to 512 levels.
+#'   \item Nesting is limited to 512 levels; deeper input raises an error.
 #' }
 #'
 #' @param x a character string or raw vector containing YAML data.

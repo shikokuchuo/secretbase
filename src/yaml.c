@@ -31,13 +31,22 @@ static const char *yaml_trim_end(const char *start, const char *end) {
   return end;
 }
 
+static const char *yaml_raw_line(const char *s, const char *end, const char **line_end) {
+  const char *next = s;
+  while (next < end && *next != '\n' && *next != '\r') next++;
+  *line_end = next;
+  if (next < end) {
+    if (*next == '\r' && next + 1 < end && next[1] == '\n') next++;
+    next++;
+  }
+  return next;
+}
+
 static int yaml_next_line(yaml_parser *p, yaml_line *line, const int lax) {
   const char *cur = p->cur;
   while (cur < p->end) {
-    const char *next = memchr(cur, '\n', (size_t) (p->end - cur));
-    const char *end = next == NULL ? p->end : next;
-    next = next == NULL ? p->end : next + 1;
-    if (end > cur && end[-1] == '\r') end--;
+    const char *end;
+    const char *next = yaml_raw_line(cur, p->end, &end);
 
     int indent = 0;
     const char *start = cur;
@@ -233,20 +242,29 @@ static SEXP yaml_string(const char *start, const char *end) {
   return Rf_ScalarString(Rf_mkCharLenCE(start, (int) (end - start), CE_UTF8));
 }
 
-static int yaml_valid_utf8(const char *start, const char *end) {
+static int yaml_valid_utf8(const char *start, const char *end, const int input,
+                           const int plain) {
   const unsigned char *s = (const unsigned char *) start;
   const unsigned char *e = (const unsigned char *) end;
   while (s < e) {
     const unsigned char c = *s++;
     if (c == 0) return 0;
-    if (c < 0x80) continue;
+    if (c < 0x80) {
+      if (input && ((c < 0x20 && c != '\t' && c != '\n' && c != '\r') ||
+                    (plain && c == 0x7F))) return 0;
+      continue;
+    }
     if (c < 0xC2) return 0;
     if (c < 0xE0) {
-      if (e - s < 1 || (s[0] & 0xC0) != 0x80) return 0;
+      if (e - s < 1 || (s[0] & 0xC0) != 0x80 ||
+          (plain && c == 0xC2 && s[0] < 0xA0 && s[0] != 0x85)) return 0;
       s++;
     } else if (c < 0xF0) {
       if (e - s < 2 || (s[0] & 0xC0) != 0x80 || (s[1] & 0xC0) != 0x80 ||
-          (c == 0xE0 && s[0] < 0xA0) || (c == 0xED && s[0] >= 0xA0)) return 0;
+          (c == 0xE0 && s[0] < 0xA0) || (c == 0xED && s[0] >= 0xA0) ||
+          (plain && c == 0xEF &&
+           ((s[0] == 0xBF && (s[1] == 0xBE || s[1] == 0xBF)) ||
+            (s[0] == 0xBB && s[1] == 0xBF)))) return 0;
       s += 2;
     } else if (c < 0xF5) {
       if (e - s < 3 || (s[0] & 0xC0) != 0x80 || (s[1] & 0xC0) != 0x80 ||
@@ -373,6 +391,10 @@ static SEXP yaml_single_quoted(const char *start, const char *end, int *err) {
     *err = 1;
     return R_NilValue;
   }
+  if (!yaml_valid_utf8(start, end, 1, 1)) {
+    *err = 1;
+    return R_NilValue;
+  }
   const char *s = start + 1;
   while (s < end && *s != '\'') s++;
   if (s < end && s + 1 == end) return yaml_string(start + 1, s);
@@ -454,6 +476,11 @@ static void yaml_inline_ws(yaml_inline *p) {
   while (p->cur < p->end && yaml_space(*p->cur)) p->cur++;
 }
 
+static int yaml_flow_plain_valid(const char *start, const char *end) {
+  for (; start < end; start++) if (strchr(",[]{}", *start) != NULL) return 0;
+  return 1;
+}
+
 static R_xlen_t yaml_flow_count(const char *s, const char *end, const char close) {
   R_xlen_t count = 0;
   for (;;) {
@@ -529,11 +556,8 @@ static SEXP yaml_flow_mapping(yaml_inline *p, const int depth) {
     yaml_inline_ws(p);
     const char *colon = yaml_flow_colon(p->cur, p->end);
     const char *key_end = colon == NULL ? yaml_flow_scan(p->cur, p->end, 1) : colon;
-    if (p->cur < key_end && *p->cur != '"' && *p->cur != '\'') {
-      for (const char *s = p->cur; s < key_end; s++) {
-        if (*s == '[' || *s == ']' || *s == '{') p->err = 1;
-      }
-    }
+    if (p->cur < key_end && *p->cur != '"' && *p->cur != '\'' &&
+        !yaml_flow_plain_valid(p->cur, key_end)) p->err = 1;
     SEXP key = yaml_parse_key(p->cur, key_end, &p->err);
     if (p->err) {
       UNPROTECT(2);
@@ -588,6 +612,10 @@ static SEXP yaml_inline_value(yaml_inline *p, const int depth) {
     p->err = 1;
     return R_NilValue;
   }
+  if (*start != '"' && *start != '\'' && !yaml_flow_plain_valid(start, end)) {
+    p->err = 1;
+    return R_NilValue;
+  }
   return yaml_parse_scalar(start, end, depth, &p->err);
 }
 
@@ -621,6 +649,10 @@ static SEXP yaml_parse_scalar(const char *start, const char *end, const int dept
   }
   if (*start == '"') return yaml_double_quoted(start, end, err);
   if (*start == '\'') return yaml_single_quoted(start, end, err);
+  if (!yaml_valid_utf8(start, end, 1, 1)) {
+    *err = 1;
+    return R_NilValue;
+  }
   size_t len = (size_t) (end - start);
   if (yaml_unsupported(start, end) || yaml_block_indicator(start, end) ||
       (len == 1 && (*start == '-' || *start == '?')) ||
@@ -680,18 +712,15 @@ static SEXP yaml_parse_key(const char *start, const char *end, int *err) {
   }
   if (*start == '"') return yaml_double_quoted(start, end, err);
   if (*start == '\'') return yaml_single_quoted(start, end, err);
+  if (!yaml_valid_utf8(start, end, 1, 1)) {
+    *err = 1;
+    return R_NilValue;
+  }
   return yaml_string(start, end);
 }
 
 static SEXP yaml_parse_block(yaml_parser *, int);
 static SEXP yaml_parse_sequence(yaml_parser *, int, int, const yaml_line *);
-
-static const char *yaml_raw_line(const char *s, const char *end, const char **line_end) {
-  const char *next = memchr(s, '\n', (size_t) (end - s));
-  *line_end = next == NULL ? end : next;
-  if (*line_end > s && (*line_end)[-1] == '\r') (*line_end)--;
-  return next == NULL ? end : next + 1;
-}
 
 static const char *yaml_plain_line_end(const char *start, const char *end, int *comment) {
   const char *s = start;
@@ -1156,6 +1185,10 @@ static SEXP yaml_parse_block_scalar(yaml_parser *p, const int parent_indent,
     scan = next;
   }
   const char *stop = scan;
+  if (!yaml_valid_utf8(p->cur, stop, 1, 1)) {
+    p->err = 1;
+    return R_NilValue;
+  }
 
   char *buf = R_alloc((size_t) (stop - p->cur) + 2, 1);
   char *d = buf;
@@ -1164,7 +1197,7 @@ static SEXP yaml_parse_block_scalar(yaml_parser *p, const int parent_indent,
   scan = p->cur;
   while (scan < stop) {
     const char *next = yaml_raw_line(scan, stop, &line_end);
-    const int line_break = next > scan && next[-1] == '\n';
+    const int line_break = next > line_end;
     const char *content = scan;
     while (content < line_end && content - scan < content_indent && *content == ' ') content++;
     if (content == line_end) {
@@ -1367,7 +1400,7 @@ static void yaml_encode_indent(nano_buf *buf, const int indent) {
 }
 
 static void yaml_encode_string(nano_buf *buf, const char *s) {
-  if (!yaml_valid_utf8(s, s + strlen(s))) {
+  if (!yaml_valid_utf8(s, s + strlen(s), 0, 0)) {
     if (buf->len) free(buf->buf);
     Rf_error("YAML strings must be valid UTF-8");
   }
@@ -1595,11 +1628,12 @@ SEXP secretbase_yamldec(SEXP x) {
     default:
       return Rf_allocVector(VECSXP, 0);
   }
-  if (!yaml_valid_utf8(p.cur, p.end)) return Rf_allocVector(VECSXP, 0);
+  if (!yaml_valid_utf8(p.cur, p.end, 1, 0)) return Rf_allocVector(VECSXP, 0);
+  if (p.end - p.cur >= 3 && memcmp(p.cur, "\xef\xbb\xbf", 3) == 0) p.cur += 3;
 
   yaml_line line;
   SEXP out = NULL;
-  if (yaml_peek_line(&p, &line) && line.end - line.start >= 3 &&
+  if (yaml_peek_line(&p, &line) && line.indent == 0 && line.end - line.start >= 3 &&
       strncmp(line.start, "---", 3) == 0 &&
       (line.start + 3 == line.end || yaml_space(line.start[3]))) {
     const char *value = line.start + 3;
@@ -1636,7 +1670,8 @@ SEXP secretbase_yamldec(SEXP x) {
   }
   if (!p.err && yaml_peek_line(&p, &line)) {
     const char *end = yaml_scalar_end(line.start, line.end);
-    if (end - line.start == 3 && strncmp(line.start, "...", 3) == 0) p.cur = line.next;
+    if (line.indent == 0 && end - line.start == 3 && strncmp(line.start, "...", 3) == 0)
+      p.cur = line.next;
     else p.err = 1;
   }
   if (!p.err && yaml_peek_line(&p, &line)) p.err = 1;
