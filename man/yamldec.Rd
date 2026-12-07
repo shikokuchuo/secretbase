@@ -23,7 +23,7 @@ Converts YAML block mappings, sequences and scalars to R objects.
 \item String: character
 \item Number: double
 \item \code{true} or \code{false}: logical
-\item \code{null} or \code{~}: \code{NULL}
+\item \code{null}, \code{~} or an empty document: \code{NULL}
 }
 }
 

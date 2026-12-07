@@ -289,7 +289,7 @@ yamlenc <- function(x) .Call(secretbase_yamlenc, x)
 #'   \item String: character
 #'   \item Number: double
 #'   \item `true` or `false`: logical
-#'   \item `null` or `~`: `NULL`
+#'   \item `null`, `~` or an empty document: `NULL`
 #' }
 #'
 #' @section Supported syntax:
