@@ -2,6 +2,8 @@
 
 ## secretbase (development version)
 
+## secretbase 1.4.0
+
 - [`yamlenc()`](https://shikokuchuo.net/secretbase/dev/reference/yamlenc.md)
   and
   [`yamldec()`](https://shikokuchuo.net/secretbase/dev/reference/yamldec.md)
