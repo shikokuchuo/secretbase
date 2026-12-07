@@ -2,32 +2,25 @@
 % Please edit documentation in R/base.R
 \name{base58dec}
 \alias{base58dec}
-\title{Base58 Decode}
+\title{Base58 Decoding}
 \usage{
 base58dec(x, convert = TRUE)
 }
 \arguments{
-\item{x}{a character string or raw vector containing base58 encoded data.}
+\item{x}{a character string or raw vector containing base58 data.}
 
-\item{convert}{logical \code{TRUE} to convert back to a character string, \code{FALSE}
-to convert back to a raw vector or \code{NA} to decode and then unserialize back
-to the original object.}
+\item{convert}{logical \code{TRUE} for a character string, \code{FALSE} for a raw vector,
+or \code{NA} to unserialize the decoded object.}
 }
 \value{
-A character string, raw vector, or other object depending on the
-value of \code{convert}.
+A character string, raw vector or other object, as set by \code{convert}.
 }
 \description{
-Decodes a character string or raw vector from base58 encoding with checksum.
+Decodes base58 data and validates its 4-byte double-SHA-256 checksum. No
+version byte is expected.
 }
 \details{
-The 4-byte checksum suffix is verified using double SHA-256 and an error is
-raised if validation fails. Note: does not expect a version byte prefix
-(unlike Bitcoin Base58Check).
-
-The value of \code{convert} should be set to \code{TRUE}, \code{FALSE} or \code{NA} to be the
-reverse of the 3 encoding operations (for strings, raw vectors and arbitrary
-objects), in order to return the original object.
+Use the \code{convert} value that reverses the original encoding.
 }
 \examples{
 base58dec(base58enc("secret base"))
@@ -36,8 +29,8 @@ base58dec(base58enc(data.frame()), convert = NA)
 
 }
 \references{
-This implementation is based on 'libbase58' by Luke Dashjr under the MIT
-licence at \url{https://github.com/luke-jr/libbase58}.
+Based on 'libbase58' by Luke Dashjr:
+\url{https://github.com/luke-jr/libbase58}.
 }
 \seealso{
 \code{\link[=base58enc]{base58enc()}}

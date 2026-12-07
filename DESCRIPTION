@@ -22,7 +22,7 @@ Description: Fast and memory-efficient streaming hash functions,
     Implements the SHA-256, SHA-3 and 'Keccak' cryptographic hash
     functions, SHAKE256 extendable-output function (XOF), 'SipHash'
     pseudo-random function, base64 (including the URL-safe variant) and
-    base58 encoding, 'CBOR' and 'JSON' serialization.
+    base58 encoding, 'CBOR', 'JSON' and minimal 'YAML' serialization.
 License: MIT + file LICENSE
 URL: https://shikokuchuo.net/secretbase/,
     https://github.com/shikokuchuo/secretbase/
@@ -31,5 +31,5 @@ Depends:
     R (>= 3.5)
 Config/build/compilation-database: true
 Config/roxygen2/markdown: TRUE
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2
 Encoding: UTF-8

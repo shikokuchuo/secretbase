@@ -1,5 +1,7 @@
 # secretbase (development version)
 
+* `yamlenc()` and `yamldec()` convert R objects to and from a subset of YAML 1.2, including nested data, multi-line strings, flow collections, and common escapes.
+
 # secretbase 1.3.1
 
 * Fixes possible compilation failures under strict C standards compliance by using the `__asm__` keyword in place of `asm` (thanks @MichaelChirico, #41).

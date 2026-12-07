@@ -6,7 +6,7 @@
 \alias{secretbase-package}
 \title{secretbase: Cryptographic Hash Functions and Data Encoding}
 \description{
-Fast and memory-efficient streaming hash functions, binary/text encoding and serialization. Hashes strings and raw vectors directly. Stream hashes files which can be larger than memory, as well as in-memory objects through R's serialization mechanism. Implements the SHA-256, SHA-3 and 'Keccak' cryptographic hash functions, SHAKE256 extendable-output function (XOF), 'SipHash' pseudo-random function, base64 (including the URL-safe variant) and base58 encoding, 'CBOR' and 'JSON' serialization.
+Fast and memory-efficient streaming hash functions, binary/text encoding and serialization. Hashes strings and raw vectors directly. Stream hashes files which can be larger than memory, as well as in-memory objects through R's serialization mechanism. Implements the SHA-256, SHA-3 and 'Keccak' cryptographic hash functions, SHAKE256 extendable-output function (XOF), 'SipHash' pseudo-random function, base64 (including the URL-safe variant) and base58 encoding, 'CBOR', 'JSON' and minimal 'YAML' serialization.
 }
 \seealso{
 Useful links:
@@ -27,7 +27,7 @@ Authors:
 
 Other contributors:
 \itemize{
-  \item Posit Software, PBC (\href{https://ror.org/03wc8by49}{ROR}) [copyright holder, funder]
+  \item Posit Software, PBC (ROR: 03wc8by49, \verb{https://ror.org/03wc8by49}) [copyright holder, funder]
   \item Hibiki AI Limited [copyright holder]
   \item The Mbed TLS Contributors (SHA-3, SHA-256 and base64 code from Mbed TLS) [copyright holder]
   \item Red Hat, Inc. (SipHash code from c-siphash) [copyright holder]

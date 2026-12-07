@@ -2,56 +2,38 @@
 
 #' SHA-3 Cryptographic Hash Algorithms
 #'
-#' Returns a SHA-3 hash of the supplied object or file.
+#' Returns a SHA-3 hash of an object or file.
 #'
-#' @param x object to hash. A character string or raw vector (without
-#'   attributes) is hashed as is. All other objects are stream hashed using
-#'   native R serialization.
-#' @param bits integer output size of the returned hash. Must be one of `224`,
-#'   `256`, `384` or `512`.
-#' @param convert logical `TRUE` to convert the hash to its hex representation
-#'   as a character string, `FALSE` to return directly as a raw vector, or `NA`
-#'   to return as a vector of (32-bit) integers.
-#' @param file character file name / path. If specified, `x` is ignored. The
-#'   file is stream hashed, and the file can be larger than memory.
+#' @param x object to hash. Character strings and raw vectors without attributes
+#'   are hashed directly. Other objects are stream-hashed using R serialization.
+#' @param bits integer output size: `224`, `256`, `384` or `512`.
+#' @param convert logical `TRUE` for a hex string, `FALSE` for a raw vector, or
+#'   `NA` for an integer vector.
+#' @param file character file path. If supplied, `x` is ignored. Files are
+#'   stream-hashed and can be larger than memory.
 #'
-#' @return A character string, raw or integer vector depending on `convert`.
+#' @return A character string, raw vector or integer vector, as set by `convert`.
 #'
-#' @section R Serialization Stream Hashing:
-#'
-#' Where this is used, serialization is always version 3 big-endian
-#' representation and the headers (containing R version and native encoding
-#' information) are skipped to ensure portability across platforms.
-#'
-#' As hashing is performed in a streaming fashion, there is no materialization
-#' of, or memory allocation for, the serialized object.
+#' @section Serialization:
+#' Objects use R serialization version 3 (big-endian), without the version and
+#' encoding headers, for portability across platforms. Serialization streams
+#' directly into the hash without allocating the serialized object.
 #'
 #' @references
-#' The SHA-3 Secure Hash Standard was published by the National Institute of
-#' Standards and Technology (NIST) in 2015 at \doi{doi:10.6028/NIST.FIPS.202}.
+#' NIST SHA-3 standard: \doi{doi:10.6028/NIST.FIPS.202}.
 #'
-#' This implementation is based on one by 'The Mbed TLS Contributors' under the
-#' 'Mbed TLS' Trusted Firmware Project at
+#' Based on Mbed TLS by 'The Mbed TLS Contributors':
 #' <https://www.trustedfirmware.org/projects/mbed-tls>.
 #'
 #' @examples
-#' # SHA3-256 hash as character string:
 #' sha3("secret base")
-#'
-#' # SHA3-256 hash as raw vector:
 #' sha3("secret base", convert = FALSE)
-#'
-#' # SHA3-224 hash as character string:
 #' sha3("secret base", bits = 224)
-#'
-#' # SHA3-384 hash as character string:
 #' sha3("secret base", bits = 384)
-#'
-#' # SHA3-512 hash as character string:
 #' sha3("secret base", bits = 512)
 #'
-#' # SHA3-256 hash a file:
-#' file <- tempfile(); cat("secret base", file = file)
+#' file <- tempfile()
+#' cat("secret base", file = file)
 #' sha3(file = file)
 #' unlink(file)
 #'
@@ -64,37 +46,28 @@ sha3 <- function(x, bits = 256L, convert = TRUE, file) {
 
 #' SHAKE256 Extendable Output Function
 #'
-#' Returns a SHAKE256 hash of the supplied object or file.
+#' Returns a SHAKE256 hash of an object or file.
 #'
-#' To produce single integer values suitable for use as random seeds for R's
-#' pseudo random number generators (RNGs), set `bits` to `32` and `convert` to
-#' `NA`.
+#' Use `bits = 32L` and `convert = NA` to produce an integer random seed.
 #'
 #' @inheritParams sha3
-#' @param bits integer output size of the returned hash. Value must be between
-#'   `8` and `2^24`.
+#' @param bits integer output size, from `8` to `2^24`.
 #'
-#' @return A character string, raw or integer vector depending on `convert`.
+#' @return A character string, raw vector or integer vector, as set by `convert`.
 #'
-#' @inheritSection sha3 R Serialization Stream Hashing
+#' @inheritSection sha3 Serialization
 #'
 #' @references
-#' This implementation is based on one by 'The Mbed TLS Contributors' under the
-#' 'Mbed TLS' Trusted Firmware Project at
+#' Based on Mbed TLS by 'The Mbed TLS Contributors':
 #' <https://www.trustedfirmware.org/projects/mbed-tls>.
 #'
 #' @examples
-#' # SHAKE256 hash as character string:
 #' shake256("secret base")
-#'
-#' # SHAKE256 hash as raw vector:
 #' shake256("secret base", convert = FALSE)
-#'
-#' # SHAKE256 hash to integer:
 #' shake256("secret base", bits = 32L, convert = NA)
 #'
-#' # SHAKE256 hash a file:
-#' file <- tempfile(); cat("secret base", file = file)
+#' file <- tempfile()
+#' cat("secret base", file = file)
 #' shake256(file = file)
 #' unlink(file)
 #'
@@ -107,43 +80,30 @@ shake256 <- function(x, bits = 256L, convert = TRUE, file) {
 
 #' Keccak Cryptographic Hash Algorithms
 #'
-#' Returns a Keccak hash of the supplied object or file.
+#' Returns a Keccak hash of an object or file.
 #'
 #' @inheritParams sha3
 #'
-#' @return A character string, raw or integer vector depending on `convert`.
+#' @return A character string, raw vector or integer vector, as set by `convert`.
 #'
-#' @inheritSection sha3 R Serialization Stream Hashing
+#' @inheritSection sha3 Serialization
 #'
 #' @references
-#' Keccak is the underlying algorithm for SHA-3, and is identical apart from the
-#' value of the padding parameter.
+#' Keccak differs from SHA-3 only in its padding. It was designed by G. Bertoni,
+#' J. Daemen, M. Peeters and G. Van Assche.
 #'
-#' The Keccak algorithm was designed by G. Bertoni, J. Daemen, M. Peeters and G.
-#' Van Assche.
-#'
-#' This implementation is based on one by 'The Mbed TLS Contributors' under the
-#' 'Mbed TLS' Trusted Firmware Project at
+#' Based on Mbed TLS by 'The Mbed TLS Contributors':
 #' <https://www.trustedfirmware.org/projects/mbed-tls>.
 #'
 #' @examples
-#' # Keccak-256 hash as character string:
 #' keccak("secret base")
-#'
-#' # Keccak-256 hash as raw vector:
 #' keccak("secret base", convert = FALSE)
-#'
-#' # Keccak-224 hash as character string:
 #' keccak("secret base", bits = 224)
-#'
-#' # Keccak-384 hash as character string:
 #' keccak("secret base", bits = 384)
-#'
-#' # Keccak-512 hash as character string:
 #' keccak("secret base", bits = 512)
 #'
-#' # Keccak-256 hash a file:
-#' file <- tempfile(); cat("secret base", file = file)
+#' file <- tempfile()
+#' cat("secret base", file = file)
 #' keccak(file = file)
 #' unlink(file)
 #'
@@ -154,46 +114,35 @@ keccak <- function(x, bits = 256L, convert = TRUE, file) {
   .Call(secretbase_keccak, x, bits, convert)
 }
 
-#' SHA-256 Cryptographic Hash Algorithm
+#' SHA-256 Hash and HMAC
 #'
-#' Returns a SHA-256 hash of the supplied object or file, or HMAC if a secret
-#' key is supplied.
+#' Returns a SHA-256 hash of an object or file, or an HMAC if `key` is supplied.
 #'
 #' @inheritParams sha3
-#' @param key if `NULL`, the SHA-256 hash of `x` is returned. If a character
-#'   string or raw vector, this is used as a secret key to generate an HMAC.
-#'   Note: for character vectors, only the first element is used.
+#' @param key optional secret key as a character string or raw vector. Only the
+#'   first element of a character vector is used.
 #'
-#' @return A character string, raw or integer vector depending on `convert`.
+#' @return A character string, raw vector or integer vector, as set by `convert`.
 #'
-#' @inheritSection sha3 R Serialization Stream Hashing
+#' @inheritSection sha3 Serialization
 #'
 #' @references
-#' The SHA-256 Secure Hash Standard was published by the National Institute of
-#' Standards and Technology (NIST) in 2002 at
+#' NIST SHA-256 standard:
 #' <https://csrc.nist.gov/publications/fips/fips180-2/fips180-2.pdf>.
 #'
-#' This implementation is based on one by 'The Mbed TLS Contributors' under the
-#' 'Mbed TLS' Trusted Firmware Project at
+#' Based on Mbed TLS by 'The Mbed TLS Contributors':
 #' <https://www.trustedfirmware.org/projects/mbed-tls>.
 #'
 #' @examples
-#' # SHA-256 hash as character string:
 #' sha256("secret base")
-#'
-#' # SHA-256 hash as raw vector:
 #' sha256("secret base", convert = FALSE)
+#' sha256("secret", key = "base")
+#' sha256("secret", key = charToRaw("base"))
 #'
-#' # SHA-256 hash a file:
-#' file <- tempfile(); cat("secret base", file = file)
+#' file <- tempfile()
+#' cat("secret base", file = file)
 #' sha256(file = file)
 #' unlink(file)
-#'
-#' # SHA-256 HMAC using a character string secret key:
-#' sha256("secret", key = "base")
-#'
-#' # SHA-256 HMAC using a raw vector secret key:
-#' sha256("secret", key = charToRaw("base"))
 #'
 #' @export
 #'
@@ -204,48 +153,36 @@ sha256 <- function(x, key = NULL, convert = TRUE, file) {
 
 #' SipHash Pseudorandom Function
 #'
-#' Returns a fast, cryptographically-strong SipHash keyed hash of the supplied
-#' object or file. SipHash-1-3 is optimised for performance. Note: SipHash is
-#' not a cryptographic hash algorithm.
+#' Returns a fast SipHash-1-3 keyed hash of an object or file. SipHash is a
+#' pseudorandom function, not a cryptographic hash algorithm.
 #'
 #' @inheritParams sha3
-#' @param key a character string or raw vector comprising the 16 byte (128 bit)
-#'   key data, or else `NULL` which is equivalent to `0`. If a longer vector is
-#'   supplied, only the first 16 bytes are used, and if shorter, padded with
-#'   trailing '0'. Note: for character vectors, only the first element is used.
+#' @param key optional 16-byte (128-bit) key as a character string or raw vector.
+#'   Longer keys are truncated and shorter keys padded with trailing zeros.
+#'   `NULL` is equivalent to `0`. Only the first element of a character vector
+#'   is used.
 #'
-#' @return A character string, raw or integer vector depending on `convert`.
+#' @return A character string, raw vector or integer vector, as set by `convert`.
 #'
-#' @inheritSection sha3 R Serialization Stream Hashing
+#' @inheritSection sha3 Serialization
 #'
 #' @references
-#' The SipHash family of cryptographically-strong pseudorandom functions (PRFs)
-#' are described in 'SipHash: a fast short-input PRF', Jean-Philippe Aumasson
-#' and Daniel J. Bernstein, Paper 2012/351, 2012, Cryptology ePrint Archive at
+#' Aumasson and Bernstein, 'SipHash: a fast short-input PRF' (2012):
 #' <https://ia.cr/2012/351>.
 #'
-#' This implementation is based on the SipHash streaming implementation by
-#' Daniele Nicolodi, David Rheinsberg and Tom Gundersen at
-#' <https://github.com/c-util/c-siphash>. This is in turn based on the
-#' SipHash reference implementation by Jean-Philippe Aumasson and Daniel J.
-#' Bernstein released to the public domain at
+#' Based on c-siphash by Daniele Nicolodi, David Rheinsberg and Tom Gundersen:
+#' <https://github.com/c-util/c-siphash>, and the reference implementation by
+#' Jean-Philippe Aumasson and Daniel J. Bernstein:
 #' <https://github.com/veorq/SipHash>.
 #'
 #' @examples
-#' # SipHash-1-3 hash as character string:
 #' siphash13("secret base")
-#'
-#' # SipHash-1-3 hash as raw vector:
 #' siphash13("secret base", convert = FALSE)
-#'
-#' # SipHash-1-3 hash using a character string key:
 #' siphash13("secret", key = "base")
-#'
-#' # SipHash-1-3 hash using a raw vector key:
 #' siphash13("secret", key = charToRaw("base"))
 #'
-#' # SipHash-1-3 hash a file:
-#' file <- tempfile(); cat("secret base", file = file)
+#' file <- tempfile()
+#' cat("secret base", file = file)
 #' siphash13(file = file)
 #' unlink(file)
 #'

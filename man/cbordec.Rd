@@ -2,39 +2,36 @@
 % Please edit documentation in R/base.R
 \name{cbordec}
 \alias{cbordec}
-\title{CBOR Decode}
+\title{CBOR Decoding}
 \usage{
 cbordec(x)
 }
 \arguments{
-\item{x}{A raw vector containing CBOR-encoded data.}
+\item{x}{a raw vector containing CBOR data.}
 }
 \value{
 The decoded R object.
 }
 \description{
-Decode CBOR (Concise Binary Object Representation, RFC 8949) data to an R
-object.
+Decodes Concise Binary Object Representation (CBOR, RFC 8949) data.
 }
 \details{
 CBOR types map to R types as follows:
 \itemize{
-\item Integers: integer (if within range) or double
-\item Float16/Float32/Float64: double
-\item Byte strings: raw vectors
+\item Integers: integer if in range, otherwise double
+\item Floats: double
+\item Byte strings: raw
 \item Text strings: character
 \item false/true: logical
-\item null: NULL
-\item undefined: NA
-\item Arrays: lists
-\item Maps: named lists (keys must be text strings)
+\item null: \code{NULL}
+\item undefined: \code{NA}
+\item Arrays: unnamed lists
+\item Maps: named lists, with text string keys
 }
 
-Note: CBOR arrays always decode to lists, so R atomic vectors encoded via
-\code{\link[=cborenc]{cborenc()}} will decode to lists rather than vectors.
+Arrays always decode as lists, including encoded atomic vectors.
 }
 \examples{
-# Round-trip encoding
 original <- list(a = 1L, b = "test", c = TRUE)
 cbordec(cborenc(original))
 

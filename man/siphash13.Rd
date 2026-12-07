@@ -7,70 +7,52 @@
 siphash13(x, key = NULL, convert = TRUE, file)
 }
 \arguments{
-\item{x}{object to hash. A character string or raw vector (without
-attributes) is hashed as is. All other objects are stream hashed using
-native R serialization.}
+\item{x}{object to hash. Character strings and raw vectors without attributes
+are hashed directly. Other objects are stream-hashed using R serialization.}
 
-\item{key}{a character string or raw vector comprising the 16 byte (128 bit)
-key data, or else \code{NULL} which is equivalent to \code{0}. If a longer vector is
-supplied, only the first 16 bytes are used, and if shorter, padded with
-trailing '0'. Note: for character vectors, only the first element is used.}
+\item{key}{optional 16-byte (128-bit) key as a character string or raw vector.
+Longer keys are truncated and shorter keys padded with trailing zeros.
+\code{NULL} is equivalent to \code{0}. Only the first element of a character vector
+is used.}
 
-\item{convert}{logical \code{TRUE} to convert the hash to its hex representation
-as a character string, \code{FALSE} to return directly as a raw vector, or \code{NA}
-to return as a vector of (32-bit) integers.}
+\item{convert}{logical \code{TRUE} for a hex string, \code{FALSE} for a raw vector, or
+\code{NA} for an integer vector.}
 
-\item{file}{character file name / path. If specified, \code{x} is ignored. The
-file is stream hashed, and the file can be larger than memory.}
+\item{file}{character file path. If supplied, \code{x} is ignored. Files are
+stream-hashed and can be larger than memory.}
 }
 \value{
-A character string, raw or integer vector depending on \code{convert}.
+A character string, raw vector or integer vector, as set by \code{convert}.
 }
 \description{
-Returns a fast, cryptographically-strong SipHash keyed hash of the supplied
-object or file. SipHash-1-3 is optimised for performance. Note: SipHash is
-not a cryptographic hash algorithm.
+Returns a fast SipHash-1-3 keyed hash of an object or file. SipHash is a
+pseudorandom function, not a cryptographic hash algorithm.
 }
-\section{R Serialization Stream Hashing}{
+\section{Serialization}{
 
-
-Where this is used, serialization is always version 3 big-endian
-representation and the headers (containing R version and native encoding
-information) are skipped to ensure portability across platforms.
-
-As hashing is performed in a streaming fashion, there is no materialization
-of, or memory allocation for, the serialized object.
+Objects use R serialization version 3 (big-endian), without the version and
+encoding headers, for portability across platforms. Serialization streams
+directly into the hash without allocating the serialized object.
 }
 
 \examples{
-# SipHash-1-3 hash as character string:
 siphash13("secret base")
-
-# SipHash-1-3 hash as raw vector:
 siphash13("secret base", convert = FALSE)
-
-# SipHash-1-3 hash using a character string key:
 siphash13("secret", key = "base")
-
-# SipHash-1-3 hash using a raw vector key:
 siphash13("secret", key = charToRaw("base"))
 
-# SipHash-1-3 hash a file:
-file <- tempfile(); cat("secret base", file = file)
+file <- tempfile()
+cat("secret base", file = file)
 siphash13(file = file)
 unlink(file)
 
 }
 \references{
-The SipHash family of cryptographically-strong pseudorandom functions (PRFs)
-are described in 'SipHash: a fast short-input PRF', Jean-Philippe Aumasson
-and Daniel J. Bernstein, Paper 2012/351, 2012, Cryptology ePrint Archive at
+Aumasson and Bernstein, 'SipHash: a fast short-input PRF' (2012):
 \url{https://ia.cr/2012/351}.
 
-This implementation is based on the SipHash streaming implementation by
-Daniele Nicolodi, David Rheinsberg and Tom Gundersen at
-\url{https://github.com/c-util/c-siphash}. This is in turn based on the
-SipHash reference implementation by Jean-Philippe Aumasson and Daniel J.
-Bernstein released to the public domain at
+Based on c-siphash by Daniele Nicolodi, David Rheinsberg and Tom Gundersen:
+\url{https://github.com/c-util/c-siphash}, and the reference implementation by
+Jean-Philippe Aumasson and Daniel J. Bernstein:
 \url{https://github.com/veorq/SipHash}.
 }
