@@ -46,16 +46,18 @@
 <div class="section level2">
 <h2 id="commands">Commands<a class="anchor" aria-label="anchor" href="#commands"></a></h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"tests/tests.R"</span><span class="op">)</span>         <span class="co"># run the full suite (single-file minitest)</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">document</span><span class="op">(</span><span class="op">)</span>            <span class="co"># roxygen2 -&gt; man/, NAMESPACE</span></span>
-<span><span class="fu">rmarkdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgs.rstudio.com/rmarkdown/reference/render.html" class="external-link">render</a></span><span class="op">(</span><span class="st">"README.Rmd"</span><span class="op">)</span> <span class="co"># rebuild README</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span><span class="op">)</span>                   <span class="co"># run the full testthat suite</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span>filter <span class="op">=</span> <span class="st">"^secret"</span><span class="op">)</span> <span class="co"># run hash tests</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span>filter <span class="op">=</span> <span class="st">"^base"</span>, desc <span class="op">=</span> <span class="st">"JSON enforces its nesting limit"</span><span class="op">)</span> <span class="co"># one test block</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">document</span><span class="op">(</span><span class="op">)</span>               <span class="co"># roxygen2 -&gt; man/, NAMESPACE</span></span>
+<span><span class="fu">rmarkdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgs.rstudio.com/rmarkdown/reference/render.html" class="external-link">render</a></span><span class="op">(</span><span class="st">"README.Rmd"</span><span class="op">)</span>    <span class="co"># rebuild README</span></span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="ex">R</span> CMD build .</span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="ex">R</span> CMD check <span class="at">--no-manual</span> <span class="at">--compact-vignettes</span><span class="op">=</span>gs+qpdf secretbase_<span class="pp">*</span>.tar.gz   <span class="co"># matches CI</span></span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="ex">R</span> CMD INSTALL .</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="formatter">Formatter<a class="anchor" aria-label="anchor" href="#formatter"></a></h2>
-<p>Air, configured in <code>air.toml</code>: width 100, 2-space indent, <code>persistent-line-breaks = false</code>. <strong><code>tests/</code> is excluded</strong> — don’t reformat <code>tests/tests.R</code>.</p>
+<p>Air, configured in <code>air.toml</code>: width 100, 2-space indent, <code>persistent-line-breaks = false</code>. Run <code>air format .</code> after editing R sources or tests.</p>
 </div>
 <div class="section level2">
 <h2 id="two-layer-architecture">Two-layer architecture<a class="anchor" aria-label="anchor" href="#two-layer-architecture"></a></h2>
@@ -97,8 +99,9 @@
 </ul></div>
 <div class="section level2">
 <h2 id="testing">Testing<a class="anchor" aria-label="anchor" href="#testing"></a></h2>
-<p>Single-file custom “minitest” framework defined at the top of <code>tests/tests.R</code>: <code>test_library()</code>, <code>test_true()</code>, <code>test_null()</code>, <code>test_type()</code>, <code>test_equal()</code>, <code>test_identical()</code>, <code>test_error()</code> (with <code>containing =</code> for fixed-string message matching).</p>
-<p>Test vectors: NIST known answers for the SHA functions; Bitcoin test vectors for Base58Check. All parameter combinations, error handling, serialization, and file operations are covered. Platform-specific tests (e.g. Unix file permissions) run conditionally. <code>R CMD check</code> runs the suite automatically.</p>
+<p>testthat edition 3 runs through <code>tests/testthat.R</code>. Tests are organized by source module: <code>test-secret.R</code> for hashes, <code>test-base.R</code> for encoding and serialization, and <code>test-locale.R</code> for locale stability. Shared file-hashing and snapshot-normalization helpers live in <code>helper-hash-file.R</code>. Do not enable parallel testing because the locale tests modify process-wide state.</p>
+<p>All error assertions use <code>expect_snapshot(error = TRUE)</code>; reviewed snapshots live in <code>tests/testthat/_snaps/</code>. After an intentional error-message change, run <code>devtools::test()</code>, review every generated <code>.new.md</code> diff, and only then accept it with <code><a href="https://testthat.r-lib.org/reference/snapshot_accept.html" class="external-link">testthat::snapshot_accept()</a></code>. Never bulk-accept unreviewed snapshots.</p>
+<p>Test vectors include NIST known answers for SHA functions, Bitcoin vectors for Base58Check, and RFC 8949 vectors for CBOR. Platform-specific tests and locale-dependent coverage run conditionally. <code>R CMD check</code> runs the suite automatically.</p>
 </div>
 <div class="section level2">
 <h2 id="packaging-notes">Packaging notes<a class="anchor" aria-label="anchor" href="#packaging-notes"></a></h2>
