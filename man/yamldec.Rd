@@ -2,54 +2,48 @@
 % Please edit documentation in R/base.R
 \name{yamldec}
 \alias{yamldec}
-\title{YAML Decode}
+\title{YAML Decoding}
 \usage{
 yamldec(x)
 }
 \arguments{
-\item{x}{Character string or raw vector containing YAML data.}
+\item{x}{a character string or raw vector containing YAML data.}
 }
 \value{
-The corresponding R object, or an empty list for invalid input.
+The decoded R object, or an empty list for invalid input.
 }
 \description{
-Minimal YAML parser. Converts YAML block mappings, sequences and scalar
-values to R objects.
+Converts YAML block mappings, sequences and scalars to R objects.
 }
-\section{Type Mappings}{
+\section{Type mappings}{
 
 \itemize{
-\item Mapping -> named list
-\item Sequence -> unnamed list
-\item String -> character
-\item Number -> numeric
-\item \code{true}/\code{false} -> logical
-\item \code{null}/\code{~} -> \code{NULL}
+\item Mapping: named list
+\item Sequence: unnamed list
+\item String: character
+\item Number: double
+\item \code{true} or \code{false}: logical
+\item \code{null} or \code{~}: \code{NULL}
 }
 }
 
-\section{Supported Syntax}{
+\section{Supported syntax}{
 
-Supports plain, single-quoted and double-quoted scalars, YAML 1.2 core-schema
-null/boolean/integer/float forms, comments, blank lines, nested single-line
-flow collections, literal \code{|} and folded \code{>} block scalars with indentation
-and chomping indicators, compact mappings and sequences, and one document
+Plain, quoted and block scalars, YAML 1.2 core-schema values, comments, blank
+lines, single-line flow collections, compact collections, and one document
 with optional \verb{---} and \code{...} markers.
 }
 
-\section{YAML Non-conformance}{
+\section{YAML non-conformance}{
 
 \itemize{
-\item This implements a YAML subset, not complete YAML 1.2.
-\item Invalid or unsupported YAML returns an empty list instead of
-erroring.
-\item Multiline flow collections and multiline plain/quoted scalars are
+\item Invalid or unsupported YAML returns an empty list.
+\item Multiline flow collections and multiline plain or quoted scalars are
 unsupported.
-\item Anchors, aliases, tags, directives, complex keys and multiple
-documents are unsupported.
-\item Mapping keys must be strings; duplicate keys are preserved.
-\item Numbers are returned as doubles.
-\item Nesting depth is limited to 512 levels.
+\item Anchors, aliases, tags, directives, complex keys and multiple documents
+are unsupported.
+\item Mapping keys must be strings. Duplicate keys are preserved.
+\item Nesting is limited to 512 levels.
 }
 }
 

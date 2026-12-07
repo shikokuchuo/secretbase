@@ -2,36 +2,29 @@
 % Please edit documentation in R/base.R
 \name{base64dec}
 \alias{base64dec}
-\title{Base64 Decode}
+\title{Base64 Decoding}
 \usage{
 base64dec(x, convert = TRUE, url = FALSE)
 }
 \arguments{
 \item{x}{an object.}
 
-\item{convert}{logical \code{TRUE} to convert back to a character string, \code{FALSE}
-to convert back to a raw vector or \code{NA} to decode and then unserialize back
-to the original object.}
+\item{convert}{logical \code{TRUE} for a character string, \code{FALSE} for a raw vector,
+or \code{NA} to unserialize the decoded object.}
 
-\item{url}{logical \code{TRUE} to use the URL- and filename-safe base64url alphabet
-without padding, or \code{FALSE} (the default) for standard base64.}
+\item{url}{logical \code{TRUE} for unpadded base64url (RFC 4648 section 5), which
+uses \code{-} and \verb{_} instead of \code{+} and \code{/}, or \code{FALSE} for standard base64.}
 }
 \value{
-A character string, raw vector, or other object depending on the
-value of \code{convert}.
+A character string, raw vector or other object, as set by \code{convert}.
 }
 \description{
-Decodes a character string, raw vector or other object from base64 encoding.
+Decodes an object from base64.
 }
 \details{
-The value of \code{convert} should be set to \code{TRUE}, \code{FALSE} or \code{NA} to be the
-reverse of the 3 encoding operations (for strings, raw vectors and arbitrary
-objects), in order to return the original object.
-
-Set \code{url = TRUE} to decode the URL- and filename-safe variant (RFC 4648
-section 5), which expects the \code{-} and \verb{_} alphabet without padding; inputs
-containing \code{+}, \code{/} or \code{=} are then rejected. The value of \code{url} must match
-the variant used to encode.
+Use the \code{convert} value that reverses the original encoding. The \code{url} value
+must also match. Base64url input must use \code{-} and \verb{_} without padding; \code{+},
+\code{/} and \code{=} are rejected.
 }
 \examples{
 base64dec(base64enc("secret base"))
@@ -41,8 +34,7 @@ base64dec(base64enc("secret base", url = TRUE), url = TRUE)
 
 }
 \references{
-This implementation is based that by 'The Mbed TLS Contributors' under the
-'Mbed TLS' Trusted Firmware Project at
+Based on Mbed TLS by 'The Mbed TLS Contributors':
 \url{https://www.trustedfirmware.org/projects/mbed-tls}.
 }
 \seealso{

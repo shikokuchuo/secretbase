@@ -2,46 +2,39 @@
 % Please edit documentation in R/base.R
 \name{jsondec}
 \alias{jsondec}
-\title{JSON Decode}
+\title{JSON Decoding}
 \usage{
 jsondec(x)
 }
 \arguments{
-\item{x}{Character string or raw vector containing JSON data.}
+\item{x}{a character string or raw vector containing JSON data.}
 }
 \value{
-The corresponding R object, or an empty list for invalid input.
+The decoded R object, or an empty list for invalid input.
 }
 \description{
-Minimal JSON parser. Converts JSON to R objects with proper type handling.
+Converts JSON data to R objects for HTTP API responses.
 }
-\details{
-This is a minimal implementation designed for parsing HTTP API responses.
-}
-\section{Type Mappings}{
+\section{Type mappings}{
 
 \itemize{
-\item Object \code{{}} -> named list
-\item Array \verb{[]} -> unnamed list
-\item String -> character
-\item Number -> numeric
-\item \code{true}/\code{false} -> logical
-\item \code{null} -> \code{NULL}
+\item Object \code{{}}: named list
+\item Array \verb{[]}: unnamed list
+\item String: character
+\item Number: double
+\item \code{true} or \code{false}: logical
+\item \code{null}: \code{NULL}
 }
 }
 
-\section{RFC 8259 Non-conformance}{
+\section{RFC 8259 non-conformance}{
 
 \itemize{
-\item Invalid JSON returns an empty list instead of erroring.
-\item Duplicate keys are preserved; R accessors (\code{$}, \code{[[}) return first
-match.
-\item Non-standard number forms may be accepted (e.g., leading zeros,
-hexadecimal).
-\item Invalid escape sequences are output literally (e.g., \verb{\\\\uZZZZ}
-becomes \code{"uZZZZ"}).
-\item Incomplete Unicode escape sequences for emoji are tolerated.
-\item Nesting depth is limited to 512 levels.
+\item Invalid JSON returns an empty list.
+\item Duplicate keys are preserved.
+\item Some non-standard numbers are accepted. Invalid escapes are output
+literally, and incomplete Unicode escapes are tolerated.
+\item Nesting is limited to 512 levels.
 }
 }
 

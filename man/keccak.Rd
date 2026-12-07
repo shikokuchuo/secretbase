@@ -7,67 +7,47 @@
 keccak(x, bits = 256L, convert = TRUE, file)
 }
 \arguments{
-\item{x}{object to hash. A character string or raw vector (without
-attributes) is hashed as is. All other objects are stream hashed using
-native R serialization.}
+\item{x}{object to hash. Character strings and raw vectors without attributes
+are hashed directly. Other objects are stream-hashed using R serialization.}
 
-\item{bits}{integer output size of the returned hash. Must be one of \code{224},
-\code{256}, \code{384} or \code{512}.}
+\item{bits}{integer output size: \code{224}, \code{256}, \code{384} or \code{512}.}
 
-\item{convert}{logical \code{TRUE} to convert the hash to its hex representation
-as a character string, \code{FALSE} to return directly as a raw vector, or \code{NA}
-to return as a vector of (32-bit) integers.}
+\item{convert}{logical \code{TRUE} for a hex string, \code{FALSE} for a raw vector, or
+\code{NA} for an integer vector.}
 
-\item{file}{character file name / path. If specified, \code{x} is ignored. The
-file is stream hashed, and the file can be larger than memory.}
+\item{file}{character file path. If supplied, \code{x} is ignored. Files are
+stream-hashed and can be larger than memory.}
 }
 \value{
-A character string, raw or integer vector depending on \code{convert}.
+A character string, raw vector or integer vector, as set by \code{convert}.
 }
 \description{
-Returns a Keccak hash of the supplied object or file.
+Returns a Keccak hash of an object or file.
 }
-\section{R Serialization Stream Hashing}{
+\section{Serialization}{
 
-
-Where this is used, serialization is always version 3 big-endian
-representation and the headers (containing R version and native encoding
-information) are skipped to ensure portability across platforms.
-
-As hashing is performed in a streaming fashion, there is no materialization
-of, or memory allocation for, the serialized object.
+Objects use R serialization version 3 (big-endian), without the version and
+encoding headers, for portability across platforms. Serialization streams
+directly into the hash without allocating the serialized object.
 }
 
 \examples{
-# Keccak-256 hash as character string:
 keccak("secret base")
-
-# Keccak-256 hash as raw vector:
 keccak("secret base", convert = FALSE)
-
-# Keccak-224 hash as character string:
 keccak("secret base", bits = 224)
-
-# Keccak-384 hash as character string:
 keccak("secret base", bits = 384)
-
-# Keccak-512 hash as character string:
 keccak("secret base", bits = 512)
 
-# Keccak-256 hash a file:
-file <- tempfile(); cat("secret base", file = file)
+file <- tempfile()
+cat("secret base", file = file)
 keccak(file = file)
 unlink(file)
 
 }
 \references{
-Keccak is the underlying algorithm for SHA-3, and is identical apart from the
-value of the padding parameter.
+Keccak differs from SHA-3 only in its padding. It was designed by G. Bertoni,
+J. Daemen, M. Peeters and G. Van Assche.
 
-The Keccak algorithm was designed by G. Bertoni, J. Daemen, M. Peeters and G.
-Van Assche.
-
-This implementation is based on one by 'The Mbed TLS Contributors' under the
-'Mbed TLS' Trusted Firmware Project at
+Based on Mbed TLS by 'The Mbed TLS Contributors':
 \url{https://www.trustedfirmware.org/projects/mbed-tls}.
 }

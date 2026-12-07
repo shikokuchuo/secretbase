@@ -2,33 +2,28 @@
 % Please edit documentation in R/base.R
 \name{base64enc}
 \alias{base64enc}
-\title{Base64 Encode}
+\title{Base64 Encoding}
 \usage{
 base64enc(x, convert = TRUE, url = FALSE)
 }
 \arguments{
 \item{x}{an object.}
 
-\item{convert}{logical \code{TRUE} to encode to a character string or \code{FALSE} to a
-raw vector.}
+\item{convert}{logical \code{TRUE} for a character string or \code{FALSE} for a raw
+vector.}
 
-\item{url}{logical \code{TRUE} to use the URL- and filename-safe base64url alphabet
-without padding, or \code{FALSE} (the default) for standard base64.}
+\item{url}{logical \code{TRUE} for unpadded base64url (RFC 4648 section 5), which
+uses \code{-} and \verb{_} instead of \code{+} and \code{/}, or \code{FALSE} for standard base64.}
 }
 \value{
-A character string or raw vector depending on the value of \code{convert}.
+A character string or raw vector, as set by \code{convert}.
 }
 \description{
-Encodes a character string, raw vector or other object to base64 encoding.
+Encodes an object to base64.
 }
 \details{
-A character string or raw vector (with no attributes) is encoded as is,
-whilst all other objects are first serialized (using R serialisation version
-3, big-endian representation).
-
-Set \code{url = TRUE} for the URL- and filename-safe variant (RFC 4648 section 5),
-which substitutes \code{-} and \verb{_} for \code{+} and \code{/} and omits padding (\code{=}), making
-the output safe to use within URLs and filenames without further escaping.
+Character strings and raw vectors without attributes are encoded directly.
+Other objects use R serialization version 3 (big-endian).
 }
 \examples{
 base64enc("secret base")
@@ -38,8 +33,7 @@ base64enc("secret base", url = TRUE)
 
 }
 \references{
-This implementation is based that by 'The Mbed TLS Contributors' under the
-'Mbed TLS' Trusted Firmware Project at
+Based on Mbed TLS by 'The Mbed TLS Contributors':
 \url{https://www.trustedfirmware.org/projects/mbed-tls}.
 }
 \seealso{

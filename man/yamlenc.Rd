@@ -2,37 +2,31 @@
 % Please edit documentation in R/base.R
 \name{yamlenc}
 \alias{yamlenc}
-\title{YAML Encode}
+\title{YAML Encoding}
 \usage{
 yamlenc(x)
 }
 \arguments{
-\item{x}{An R object to encode as YAML.}
+\item{x}{an R object.}
 }
 \value{
-A character string containing the YAML representation.
+A YAML character string.
 }
 \description{
-Minimal YAML encoder. Converts R objects to indentation-based YAML mappings
-and sequences.
+Converts an R object to the YAML subset decoded by \code{\link[=yamldec]{yamldec()}}. Strings and
+mapping keys are always double-quoted.
 }
-\details{
-This is a minimal implementation which emits only the subset understood by
-\code{\link[=yamldec]{yamldec()}}. Strings and mapping keys are always double-quoted.
-}
-\section{Type Mappings}{
+\section{Type mappings}{
 
 \itemize{
-\item Named list -> block mapping
-\item Unnamed list -> block sequence
-\item Character -> double-quoted string (with escaping)
-\item Numeric/integer -> number
-\item Logical -> \code{true}/\code{false}
-\item \code{NULL}, \code{NA} -> \code{null}
-\item \code{Inf}, \code{-Inf}, \code{NaN} -> \code{.inf}, \code{-.inf}, \code{.nan}
-\item Scalars (length 1) -> primitive value
-\item Vectors (length > 1) -> block sequence
-\item Unsupported types (e.g., functions) -> \code{null}
+\item Named list: block mapping
+\item Unnamed list or vector: block sequence
+\item Scalar: primitive value
+\item Character: double-quoted string, with escaping
+\item Numeric or integer: number
+\item Logical: \code{true} or \code{false}
+\item \code{NULL}, \code{NA} or unsupported type: \code{null}
+\item \code{Inf}, \code{-Inf}, \code{NaN}: \code{.inf}, \code{-.inf}, \code{.nan}
 }
 }
 

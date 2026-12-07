@@ -2,31 +2,26 @@
 % Please edit documentation in R/base.R
 \name{base58enc}
 \alias{base58enc}
-\title{Base58 Encode}
+\title{Base58 Encoding}
 \usage{
 base58enc(x, convert = TRUE)
 }
 \arguments{
 \item{x}{an object.}
 
-\item{convert}{logical \code{TRUE} to encode to a character string or \code{FALSE} to a
-raw vector.}
+\item{convert}{logical \code{TRUE} for a character string or \code{FALSE} for a raw
+vector.}
 }
 \value{
-A character string or raw vector depending on the value of \code{convert}.
+A character string or raw vector, as set by \code{convert}.
 }
 \description{
-Encodes a character string, raw vector or other object to base58 encoding
-with a 4-byte checksum suffix.
+Encodes an object to base58 with a 4-byte double-SHA-256 checksum and no
+version byte.
 }
 \details{
-Adds a 4-byte checksum suffix (double SHA-256) to the data before base58
-encoding. Note: does not include a version byte prefix (unlike Bitcoin
-Base58Check).
-
-A character string or raw vector (with no attributes) is encoded as is,
-whilst all other objects are first serialized (using R serialisation version
-3, big-endian representation).
+Character strings and raw vectors without attributes are encoded directly.
+Other objects use R serialization version 3 (big-endian).
 }
 \examples{
 base58enc("secret base")
@@ -35,8 +30,8 @@ base58enc(data.frame())
 
 }
 \references{
-This implementation is based on 'libbase58' by Luke Dashjr under the MIT
-licence at \url{https://github.com/luke-jr/libbase58}.
+Based on 'libbase58' by Luke Dashjr:
+\url{https://github.com/luke-jr/libbase58}.
 }
 \seealso{
 \code{\link[=base58dec]{base58dec()}}

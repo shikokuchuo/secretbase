@@ -2,35 +2,29 @@
 % Please edit documentation in R/base.R
 \name{jsonenc}
 \alias{jsonenc}
-\title{JSON Encode}
+\title{JSON Encoding}
 \usage{
 jsonenc(x)
 }
 \arguments{
-\item{x}{An R object to encode as JSON.}
+\item{x}{an R object.}
 }
 \value{
-A character string containing the JSON representation.
+A JSON character string.
 }
 \description{
-Minimal JSON encoder. Converts an R object to a JSON string.
+Converts an R object to a JSON string for HTTP API request bodies.
 }
-\details{
-This is a minimal implementation designed for creating HTTP API request
-bodies.
-}
-\section{Type Mappings}{
+\section{Type mappings}{
 
 \itemize{
-\item Named list -> object \code{{}}
-\item Unnamed list -> array \verb{[]}
-\item Character -> string (with escaping)
-\item Numeric/integer -> number
-\item Logical -> \code{true}/\code{false}
-\item \code{NULL}, \code{NA} -> \code{null}
-\item Scalars (length 1) -> primitive value
-\item Vectors (length > 1) -> array \verb{[]}
-\item Unsupported types (e.g., functions) -> \code{null}
+\item Named list: object \code{{}}
+\item Unnamed list or vector: array \verb{[]}
+\item Scalar: primitive value
+\item Character: string, with escaping
+\item Numeric or integer: number
+\item Logical: \code{true} or \code{false}
+\item \code{NULL}, \code{NA} or unsupported type: \code{null}
 }
 }
 

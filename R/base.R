@@ -1,28 +1,22 @@
 # secretbase - Encoding and Decoding Functions ---------------------------------
 
-#' Base64 Encode
+#' Base64 Encoding
 #'
-#' Encodes a character string, raw vector or other object to base64 encoding.
+#' Encodes an object to base64.
 #'
-#' A character string or raw vector (with no attributes) is encoded as is,
-#' whilst all other objects are first serialized (using R serialisation version
-#' 3, big-endian representation).
-#'
-#' Set `url = TRUE` for the URL- and filename-safe variant (RFC 4648 section 5),
-#' which substitutes `-` and `_` for `+` and `/` and omits padding (`=`), making
-#' the output safe to use within URLs and filenames without further escaping.
+#' Character strings and raw vectors without attributes are encoded directly.
+#' Other objects use R serialization version 3 (big-endian).
 #'
 #' @param x an object.
-#' @param convert logical `TRUE` to encode to a character string or `FALSE` to a
-#'   raw vector.
-#' @param url logical `TRUE` to use the URL- and filename-safe base64url alphabet
-#'   without padding, or `FALSE` (the default) for standard base64.
+#' @param convert logical `TRUE` for a character string or `FALSE` for a raw
+#'   vector.
+#' @param url logical `TRUE` for unpadded base64url (RFC 4648 section 5), which
+#'   uses `-` and `_` instead of `+` and `/`, or `FALSE` for standard base64.
 #'
-#' @return A character string or raw vector depending on the value of `convert`.
+#' @return A character string or raw vector, as set by `convert`.
 #'
 #' @references
-#' This implementation is based that by 'The Mbed TLS Contributors' under the
-#' 'Mbed TLS' Trusted Firmware Project at
+#' Based on Mbed TLS by 'The Mbed TLS Contributors':
 #' <https://www.trustedfirmware.org/projects/mbed-tls>.
 #'
 #' @seealso [base64dec()]
@@ -39,31 +33,23 @@ base64enc <- function(x, convert = TRUE, url = FALSE) {
   .Call(secretbase_base64enc, x, convert, url)
 }
 
-#' Base64 Decode
+#' Base64 Decoding
 #'
-#' Decodes a character string, raw vector or other object from base64 encoding.
+#' Decodes an object from base64.
 #'
-#' The value of `convert` should be set to `TRUE`, `FALSE` or `NA` to be the
-#' reverse of the 3 encoding operations (for strings, raw vectors and arbitrary
-#' objects), in order to return the original object.
-#'
-#' Set `url = TRUE` to decode the URL- and filename-safe variant (RFC 4648
-#' section 5), which expects the `-` and `_` alphabet without padding; inputs
-#' containing `+`, `/` or `=` are then rejected. The value of `url` must match
-#' the variant used to encode.
+#' Use the `convert` value that reverses the original encoding. The `url` value
+#' must also match. Base64url input must use `-` and `_` without padding; `+`,
+#' `/` and `=` are rejected.
 #'
 #' @param x an object.
-#' @param convert logical `TRUE` to convert back to a character string, `FALSE`
-#'   to convert back to a raw vector or `NA` to decode and then unserialize back
-#'   to the original object.
+#' @param convert logical `TRUE` for a character string, `FALSE` for a raw vector,
+#'   or `NA` to unserialize the decoded object.
 #' @inheritParams base64enc
 #'
-#' @return A character string, raw vector, or other object depending on the
-#'   value of `convert`.
+#' @return A character string, raw vector or other object, as set by `convert`.
 #'
 #' @references
-#' This implementation is based that by 'The Mbed TLS Contributors' under the
-#' 'Mbed TLS' Trusted Firmware Project at
+#' Based on Mbed TLS by 'The Mbed TLS Contributors':
 #' <https://www.trustedfirmware.org/projects/mbed-tls>.
 #'
 #' @seealso [base64enc()]
@@ -80,28 +66,23 @@ base64dec <- function(x, convert = TRUE, url = FALSE) {
   .Call(secretbase_base64dec, x, convert, url)
 }
 
-#' Base58 Encode
+#' Base58 Encoding
 #'
-#' Encodes a character string, raw vector or other object to base58 encoding
-#' with a 4-byte checksum suffix.
+#' Encodes an object to base58 with a 4-byte double-SHA-256 checksum and no
+#' version byte.
 #'
-#' Adds a 4-byte checksum suffix (double SHA-256) to the data before base58
-#' encoding. Note: does not include a version byte prefix (unlike Bitcoin
-#' Base58Check).
-#'
-#' A character string or raw vector (with no attributes) is encoded as is,
-#' whilst all other objects are first serialized (using R serialisation version
-#' 3, big-endian representation).
+#' Character strings and raw vectors without attributes are encoded directly.
+#' Other objects use R serialization version 3 (big-endian).
 #'
 #' @param x an object.
-#' @param convert logical `TRUE` to encode to a character string or `FALSE` to a
-#'   raw vector.
+#' @param convert logical `TRUE` for a character string or `FALSE` for a raw
+#'   vector.
 #'
-#' @return A character string or raw vector depending on the value of `convert`.
+#' @return A character string or raw vector, as set by `convert`.
 #'
 #' @references
-#' This implementation is based on 'libbase58' by Luke Dashjr under the MIT
-#' licence at <https://github.com/luke-jr/libbase58>.
+#' Based on 'libbase58' by Luke Dashjr:
+#' <https://github.com/luke-jr/libbase58>.
 #'
 #' @seealso [base58dec()]
 #'
@@ -114,29 +95,22 @@ base64dec <- function(x, convert = TRUE, url = FALSE) {
 #'
 base58enc <- function(x, convert = TRUE) .Call(secretbase_base58enc, x, convert)
 
-#' Base58 Decode
+#' Base58 Decoding
 #'
-#' Decodes a character string or raw vector from base58 encoding with checksum.
+#' Decodes base58 data and validates its 4-byte double-SHA-256 checksum. No
+#' version byte is expected.
 #'
-#' The 4-byte checksum suffix is verified using double SHA-256 and an error is
-#' raised if validation fails. Note: does not expect a version byte prefix
-#' (unlike Bitcoin Base58Check).
+#' Use the `convert` value that reverses the original encoding.
 #'
-#' The value of `convert` should be set to `TRUE`, `FALSE` or `NA` to be the
-#' reverse of the 3 encoding operations (for strings, raw vectors and arbitrary
-#' objects), in order to return the original object.
+#' @param x a character string or raw vector containing base58 data.
+#' @param convert logical `TRUE` for a character string, `FALSE` for a raw vector,
+#'   or `NA` to unserialize the decoded object.
 #'
-#' @param x a character string or raw vector containing base58 encoded data.
-#' @param convert logical `TRUE` to convert back to a character string, `FALSE`
-#'   to convert back to a raw vector or `NA` to decode and then unserialize back
-#'   to the original object.
-#'
-#' @return A character string, raw vector, or other object depending on the
-#'   value of `convert`.
+#' @return A character string, raw vector or other object, as set by `convert`.
 #'
 #' @references
-#' This implementation is based on 'libbase58' by Luke Dashjr under the MIT
-#' licence at <https://github.com/luke-jr/libbase58>.
+#' Based on 'libbase58' by Luke Dashjr:
+#' <https://github.com/luke-jr/libbase58>.
 #'
 #' @seealso [base58enc()]
 #'
@@ -149,106 +123,80 @@ base58enc <- function(x, convert = TRUE) .Call(secretbase_base58enc, x, convert)
 #'
 base58dec <- function(x, convert = TRUE) .Call(secretbase_base58dec, x, convert)
 
-#' CBOR Encode
+#' CBOR Encoding
 #'
-#' Encode an R object to CBOR (Concise Binary Object Representation, RFC 8949)
-#' format.
+#' Encodes an R object to Concise Binary Object Representation (CBOR, RFC 8949).
 #'
-#' @param x R object to encode. Supported types: NULL, logical, integer, double,
-#'   character, raw vectors, and lists (named lists become CBOR maps, unnamed
-#'   become CBOR arrays).
+#' @param x a `NULL`, logical, integer, double, character or raw vector, or list.
 #'
-#' @return A raw vector containing the CBOR-encoded data.
+#' @return A raw vector containing CBOR data.
 #'
-#' @details This implementation supports a minimal CBOR subset:
-#' \itemize{
-#'   \item Unsigned and negative integers
-#'   \item Float64
-#'   \item Byte strings (raw vectors)
-#'   \item Text strings (UTF-8)
-#'   \item Simple values: false, true, null, undefined
-#'   \item Arrays (unnamed lists/vectors)
-#'   \item Maps (named lists)
-#' }
+#' @details Named lists encode as maps and unnamed lists as arrays. Length-one
+#' vectors encode as scalars and longer vectors as arrays. `NA` encodes as
+#' undefined. Atomic vector names are ignored.
 #'
-#' Scalars (length-1 vectors) encode as CBOR primitives; longer vectors encode
-#' as CBOR arrays. NA values encode as CBOR undefined. Names on atomic vectors
-#' are ignored.
-#'
-#' Note: atomic vectors do not round-trip perfectly as CBOR arrays decode to
-#' lists. Named lists round-trip correctly as CBOR maps.
+#' CBOR arrays decode as lists, so atomic vectors do not round-trip.
 #'
 #' @seealso [cbordec()]
 #'
 #' @examples
-#' # Encode a named list (becomes CBOR map)
 #' cborenc(list(a = 1L, b = "hello"))
-#'
-#' # Round-trip
 #' cbordec(cborenc(list(x = TRUE, y = as.raw(1:3))))
 #'
 #' @export
 #'
 cborenc <- function(x) .Call(secretbase_cborenc, x)
 
-#' CBOR Decode
+#' CBOR Decoding
 #'
-#' Decode CBOR (Concise Binary Object Representation, RFC 8949) data to an R
-#' object.
+#' Decodes Concise Binary Object Representation (CBOR, RFC 8949) data.
 #'
-#' @param x A raw vector containing CBOR-encoded data.
+#' @param x a raw vector containing CBOR data.
 #'
 #' @return The decoded R object.
 #'
 #' @details CBOR types map to R types as follows:
 #' \itemize{
-#'   \item Integers: integer (if within range) or double
-#'   \item Float16/Float32/Float64: double
-#'   \item Byte strings: raw vectors
+#'   \item Integers: integer if in range, otherwise double
+#'   \item Floats: double
+#'   \item Byte strings: raw
 #'   \item Text strings: character
 #'   \item false/true: logical
-#'   \item null: NULL
-#'   \item undefined: NA
-#'   \item Arrays: lists
-#'   \item Maps: named lists (keys must be text strings)
+#'   \item null: `NULL`
+#'   \item undefined: `NA`
+#'   \item Arrays: unnamed lists
+#'   \item Maps: named lists, with text string keys
 #' }
 #'
-#' Note: CBOR arrays always decode to lists, so R atomic vectors encoded via
-#' [cborenc()] will decode to lists rather than vectors.
+#' Arrays always decode as lists, including encoded atomic vectors.
 #'
 #' @seealso [cborenc()]
 #'
 #' @examples
-#' # Round-trip encoding
 #' original <- list(a = 1L, b = "test", c = TRUE)
 #' cbordec(cborenc(original))
 #'
 #' @export
 cbordec <- function(x) .Call(secretbase_cbordec, x)
 
-#' JSON Encode
+#' JSON Encoding
 #'
-#' Minimal JSON encoder. Converts an R object to a JSON string.
+#' Converts an R object to a JSON string for HTTP API request bodies.
 #'
-#' This is a minimal implementation designed for creating HTTP API request
-#' bodies.
-#'
-#' @section Type Mappings:
+#' @section Type mappings:
 #' \itemize{
-#'   \item Named list -> object `{}`
-#'   \item Unnamed list -> array `[]`
-#'   \item Character -> string (with escaping)
-#'   \item Numeric/integer -> number
-#'   \item Logical -> `true`/`false`
-#'   \item `NULL`, `NA` -> `null`
-#'   \item Scalars (length 1) -> primitive value
-#'   \item Vectors (length > 1) -> array `[]`
-#'   \item Unsupported types (e.g., functions) -> `null`
+#'   \item Named list: object `{}`
+#'   \item Unnamed list or vector: array `[]`
+#'   \item Scalar: primitive value
+#'   \item Character: string, with escaping
+#'   \item Numeric or integer: number
+#'   \item Logical: `true` or `false`
+#'   \item `NULL`, `NA` or unsupported type: `null`
 #' }
 #'
-#' @param x An R object to encode as JSON.
+#' @param x an R object.
 #'
-#' @return A character string containing the JSON representation.
+#' @return A JSON character string.
 #'
 #' @seealso [jsondec()]
 #'
@@ -261,38 +209,32 @@ cbordec <- function(x) .Call(secretbase_cbordec, x)
 #' @export
 jsonenc <- function(x) .Call(secretbase_jsonenc, x)
 
-#' JSON Decode
+#' JSON Decoding
 #'
-#' Minimal JSON parser. Converts JSON to R objects with proper type handling.
+#' Converts JSON data to R objects for HTTP API responses.
 #'
-#' This is a minimal implementation designed for parsing HTTP API responses.
-#'
-#' @section Type Mappings:
+#' @section Type mappings:
 #' \itemize{
-#'   \item Object `{}` -> named list
-#'   \item Array `[]` -> unnamed list
-#'   \item String -> character
-#'   \item Number -> numeric
-#'   \item `true`/`false` -> logical
-#'   \item `null` -> `NULL`
+#'   \item Object `{}`: named list
+#'   \item Array `[]`: unnamed list
+#'   \item String: character
+#'   \item Number: double
+#'   \item `true` or `false`: logical
+#'   \item `null`: `NULL`
 #' }
 #'
-#' @section RFC 8259 Non-conformance:
+#' @section RFC 8259 non-conformance:
 #' \itemize{
-#'   \item Invalid JSON returns an empty list instead of erroring.
-#'   \item Duplicate keys are preserved; R accessors (`$`, `[[`) return first
-#'     match.
-#'   \item Non-standard number forms may be accepted (e.g., leading zeros,
-#'     hexadecimal).
-#'   \item Invalid escape sequences are output literally (e.g., `\\uZZZZ`
-#'     becomes `"uZZZZ"`).
-#'   \item Incomplete Unicode escape sequences for emoji are tolerated.
-#'   \item Nesting depth is limited to 512 levels.
+#'   \item Invalid JSON returns an empty list.
+#'   \item Duplicate keys are preserved.
+#'   \item Some non-standard numbers are accepted. Invalid escapes are output
+#'     literally, and incomplete Unicode escapes are tolerated.
+#'   \item Nesting is limited to 512 levels.
 #' }
 #'
-#' @param x Character string or raw vector containing JSON data.
+#' @param x a character string or raw vector containing JSON data.
 #'
-#' @return The corresponding R object, or an empty list for invalid input.
+#' @return The decoded R object, or an empty list for invalid input.
 #'
 #' @seealso [jsonenc()]
 #'
@@ -306,31 +248,26 @@ jsonenc <- function(x) .Call(secretbase_jsonenc, x)
 #' @export
 jsondec <- function(x) .Call(secretbase_jsondec, x)
 
-#' YAML Encode
+#' YAML Encoding
 #'
-#' Minimal YAML encoder. Converts R objects to indentation-based YAML mappings
-#' and sequences.
+#' Converts an R object to the YAML subset decoded by [yamldec()]. Strings and
+#' mapping keys are always double-quoted.
 #'
-#' This is a minimal implementation which emits only the subset understood by
-#' [yamldec()]. Strings and mapping keys are always double-quoted.
-#'
-#' @section Type Mappings:
+#' @section Type mappings:
 #' \itemize{
-#'   \item Named list -> block mapping
-#'   \item Unnamed list -> block sequence
-#'   \item Character -> double-quoted string (with escaping)
-#'   \item Numeric/integer -> number
-#'   \item Logical -> `true`/`false`
-#'   \item `NULL`, `NA` -> `null`
-#'   \item `Inf`, `-Inf`, `NaN` -> `.inf`, `-.inf`, `.nan`
-#'   \item Scalars (length 1) -> primitive value
-#'   \item Vectors (length > 1) -> block sequence
-#'   \item Unsupported types (e.g., functions) -> `null`
+#'   \item Named list: block mapping
+#'   \item Unnamed list or vector: block sequence
+#'   \item Scalar: primitive value
+#'   \item Character: double-quoted string, with escaping
+#'   \item Numeric or integer: number
+#'   \item Logical: `true` or `false`
+#'   \item `NULL`, `NA` or unsupported type: `null`
+#'   \item `Inf`, `-Inf`, `NaN`: `.inf`, `-.inf`, `.nan`
 #' }
 #'
-#' @param x An R object to encode as YAML.
+#' @param x an R object.
 #'
-#' @return A character string containing the YAML representation.
+#' @return A YAML character string.
 #'
 #' @seealso [yamldec()]
 #'
@@ -341,45 +278,39 @@ jsondec <- function(x) .Call(secretbase_jsondec, x)
 #' @export
 yamlenc <- function(x) .Call(secretbase_yamlenc, x)
 
-#' YAML Decode
+#' YAML Decoding
 #'
-#' Minimal YAML parser. Converts YAML block mappings, sequences and scalar
-#' values to R objects.
+#' Converts YAML block mappings, sequences and scalars to R objects.
 #'
-#' @section Type Mappings:
+#' @section Type mappings:
 #' \itemize{
-#'   \item Mapping -> named list
-#'   \item Sequence -> unnamed list
-#'   \item String -> character
-#'   \item Number -> numeric
-#'   \item `true`/`false` -> logical
-#'   \item `null`/`~` -> `NULL`
+#'   \item Mapping: named list
+#'   \item Sequence: unnamed list
+#'   \item String: character
+#'   \item Number: double
+#'   \item `true` or `false`: logical
+#'   \item `null` or `~`: `NULL`
 #' }
 #'
-#' @section Supported Syntax:
-#' Supports plain, single-quoted and double-quoted scalars, YAML 1.2 core-schema
-#' null/boolean/integer/float forms, comments, blank lines, nested single-line
-#' flow collections, literal `|` and folded `>` block scalars with indentation
-#' and chomping indicators, compact mappings and sequences, and one document
+#' @section Supported syntax:
+#' Plain, quoted and block scalars, YAML 1.2 core-schema values, comments, blank
+#' lines, single-line flow collections, compact collections, and one document
 #' with optional `---` and `...` markers.
 #'
-#' @section YAML Non-conformance:
+#' @section YAML non-conformance:
 #' \itemize{
-#'   \item This implements a YAML subset, not complete YAML 1.2.
-#'   \item Invalid or unsupported YAML returns an empty list instead of
-#'     erroring.
-#'   \item Multiline flow collections and multiline plain/quoted scalars are
+#'   \item Invalid or unsupported YAML returns an empty list.
+#'   \item Multiline flow collections and multiline plain or quoted scalars are
 #'     unsupported.
-#'   \item Anchors, aliases, tags, directives, complex keys and multiple
-#'     documents are unsupported.
-#'   \item Mapping keys must be strings; duplicate keys are preserved.
-#'   \item Numbers are returned as doubles.
-#'   \item Nesting depth is limited to 512 levels.
+#'   \item Anchors, aliases, tags, directives, complex keys and multiple documents
+#'     are unsupported.
+#'   \item Mapping keys must be strings. Duplicate keys are preserved.
+#'   \item Nesting is limited to 512 levels.
 #' }
 #'
-#' @param x Character string or raw vector containing YAML data.
+#' @param x a character string or raw vector containing YAML data.
 #'
-#' @return The corresponding R object, or an empty list for invalid input.
+#' @return The decoded R object, or an empty list for invalid input.
 #'
 #' @seealso [yamlenc()]
 #'

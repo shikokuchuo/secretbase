@@ -2,69 +2,52 @@
 % Please edit documentation in R/secret.R
 \name{sha256}
 \alias{sha256}
-\title{SHA-256 Cryptographic Hash Algorithm}
+\title{SHA-256 Hash and HMAC}
 \usage{
 sha256(x, key = NULL, convert = TRUE, file)
 }
 \arguments{
-\item{x}{object to hash. A character string or raw vector (without
-attributes) is hashed as is. All other objects are stream hashed using
-native R serialization.}
+\item{x}{object to hash. Character strings and raw vectors without attributes
+are hashed directly. Other objects are stream-hashed using R serialization.}
 
-\item{key}{if \code{NULL}, the SHA-256 hash of \code{x} is returned. If a character
-string or raw vector, this is used as a secret key to generate an HMAC.
-Note: for character vectors, only the first element is used.}
+\item{key}{optional secret key as a character string or raw vector. Only the
+first element of a character vector is used.}
 
-\item{convert}{logical \code{TRUE} to convert the hash to its hex representation
-as a character string, \code{FALSE} to return directly as a raw vector, or \code{NA}
-to return as a vector of (32-bit) integers.}
+\item{convert}{logical \code{TRUE} for a hex string, \code{FALSE} for a raw vector, or
+\code{NA} for an integer vector.}
 
-\item{file}{character file name / path. If specified, \code{x} is ignored. The
-file is stream hashed, and the file can be larger than memory.}
+\item{file}{character file path. If supplied, \code{x} is ignored. Files are
+stream-hashed and can be larger than memory.}
 }
 \value{
-A character string, raw or integer vector depending on \code{convert}.
+A character string, raw vector or integer vector, as set by \code{convert}.
 }
 \description{
-Returns a SHA-256 hash of the supplied object or file, or HMAC if a secret
-key is supplied.
+Returns a SHA-256 hash of an object or file, or an HMAC if \code{key} is supplied.
 }
-\section{R Serialization Stream Hashing}{
+\section{Serialization}{
 
-
-Where this is used, serialization is always version 3 big-endian
-representation and the headers (containing R version and native encoding
-information) are skipped to ensure portability across platforms.
-
-As hashing is performed in a streaming fashion, there is no materialization
-of, or memory allocation for, the serialized object.
+Objects use R serialization version 3 (big-endian), without the version and
+encoding headers, for portability across platforms. Serialization streams
+directly into the hash without allocating the serialized object.
 }
 
 \examples{
-# SHA-256 hash as character string:
 sha256("secret base")
-
-# SHA-256 hash as raw vector:
 sha256("secret base", convert = FALSE)
+sha256("secret", key = "base")
+sha256("secret", key = charToRaw("base"))
 
-# SHA-256 hash a file:
-file <- tempfile(); cat("secret base", file = file)
+file <- tempfile()
+cat("secret base", file = file)
 sha256(file = file)
 unlink(file)
 
-# SHA-256 HMAC using a character string secret key:
-sha256("secret", key = "base")
-
-# SHA-256 HMAC using a raw vector secret key:
-sha256("secret", key = charToRaw("base"))
-
 }
 \references{
-The SHA-256 Secure Hash Standard was published by the National Institute of
-Standards and Technology (NIST) in 2002 at
+NIST SHA-256 standard:
 \url{https://csrc.nist.gov/publications/fips/fips180-2/fips180-2.pdf}.
 
-This implementation is based on one by 'The Mbed TLS Contributors' under the
-'Mbed TLS' Trusted Firmware Project at
+Based on Mbed TLS by 'The Mbed TLS Contributors':
 \url{https://www.trustedfirmware.org/projects/mbed-tls}.
 }
