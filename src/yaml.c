@@ -1,5 +1,6 @@
 // secretbase ------------------------------------------------------------------
 
+#include <limits.h>
 #include <locale.h>
 #include "Rinternals.h"
 #include "secret.h"
@@ -73,10 +74,10 @@ static int yaml_sequence_entry(const yaml_line *line) {
     (line->start + 1 == line->end || yaml_space(line->start[1]));
 }
 
-static int yaml_count_siblings(yaml_parser *p, const int indent, const int sequence) {
+static R_xlen_t yaml_count_siblings(yaml_parser *p, const int indent, const int sequence) {
   yaml_parser scan = *p;
   yaml_line line;
-  int count = 0;
+  R_xlen_t count = 0;
   while (yaml_next_line(&scan, &line, 1)) {
     if (line.indent < indent) break;
     if (line.indent == 0 && line.end - line.start >= 3 &&
@@ -232,14 +233,49 @@ static SEXP yaml_string(const char *start, const char *end) {
   return Rf_ScalarString(Rf_mkCharLenCE(start, (int) (end - start), CE_UTF8));
 }
 
+static int yaml_valid_utf8(const char *start, const char *end) {
+  const unsigned char *s = (const unsigned char *) start;
+  const unsigned char *e = (const unsigned char *) end;
+  while (s < e) {
+    const unsigned char c = *s++;
+    if (c == 0) return 0;
+    if (c < 0x80) continue;
+    if (c < 0xC2) return 0;
+    if (c < 0xE0) {
+      if (e - s < 1 || (s[0] & 0xC0) != 0x80) return 0;
+      s++;
+    } else if (c < 0xF0) {
+      if (e - s < 2 || (s[0] & 0xC0) != 0x80 || (s[1] & 0xC0) != 0x80 ||
+          (c == 0xE0 && s[0] < 0xA0) || (c == 0xED && s[0] >= 0xA0)) return 0;
+      s += 2;
+    } else if (c < 0xF5) {
+      if (e - s < 3 || (s[0] & 0xC0) != 0x80 || (s[1] & 0xC0) != 0x80 ||
+          (s[2] & 0xC0) != 0x80 || (c == 0xF0 && s[0] < 0x90) ||
+          (c == 0xF4 && s[0] >= 0x90)) return 0;
+      s += 3;
+    } else {
+      return 0;
+    }
+  }
+  return 1;
+}
+
 static SEXP yaml_double_quoted(const char *start, const char *end, int *err) {
   if (end - start < 2 || *start != '"') {
     *err = 1;
     return R_NilValue;
   }
+  const char *s = start + 1;
+  while (s < end && *s != '"' && *s != '\\') {
+    const unsigned char c = (unsigned char) *s;
+    if (c < 0x20 && c != '\t' && c != '\n') break;
+    s++;
+  }
+  if (s < end && *s == '"' && s + 1 == end) return yaml_string(start + 1, s);
   char *buf = R_alloc((size_t) (end - start) * 3 / 2 + 1, 1);
   char *d = buf;
-  const char *s = start + 1;
+  memcpy(d, start + 1, (size_t) (s - start - 1));
+  d += s - start - 1;
   while (s < end) {
     if (*s == '"') {
       if (s + 1 != end) {
@@ -337,9 +373,13 @@ static SEXP yaml_single_quoted(const char *start, const char *end, int *err) {
     *err = 1;
     return R_NilValue;
   }
+  const char *s = start + 1;
+  while (s < end && *s != '\'') s++;
+  if (s < end && s + 1 == end) return yaml_string(start + 1, s);
   char *buf = R_alloc((size_t) (end - start), 1);
   char *d = buf;
-  const char *s = start + 1;
+  memcpy(d, start + 1, (size_t) (s - start - 1));
+  d += s - start - 1;
   while (s < end) {
     if (*s == '\'') {
       if (s + 1 < end && s[1] == '\'') {
@@ -414,8 +454,8 @@ static void yaml_inline_ws(yaml_inline *p) {
   while (p->cur < p->end && yaml_space(*p->cur)) p->cur++;
 }
 
-static int yaml_flow_count(const char *s, const char *end, const char close) {
-  int count = 0;
+static R_xlen_t yaml_flow_count(const char *s, const char *end, const char close) {
+  R_xlen_t count = 0;
   for (;;) {
     while (s < end && yaml_space(*s)) s++;
     if (s == end || *s == close) break;
@@ -433,10 +473,10 @@ static SEXP yaml_flow_array(yaml_inline *p, const int depth) {
   if (depth > YAML_MAX_DEPTH)
     Rf_error("YAML nesting too deep (maximum depth: %d)", YAML_MAX_DEPTH);
   p->cur++;
-  int count = yaml_flow_count(p->cur, p->end, ']');
+  R_xlen_t count = yaml_flow_count(p->cur, p->end, ']');
   SEXP out;
   PROTECT(out = Rf_allocVector(VECSXP, count));
-  for (int i = 0; i < count; i++) {
+  for (R_xlen_t i = 0; i < count; i++) {
     SEXP val = yaml_inline_value(p, depth);
     if (p->err) {
       UNPROTECT(1);
@@ -480,12 +520,12 @@ static SEXP yaml_flow_mapping(yaml_inline *p, const int depth) {
   if (depth > YAML_MAX_DEPTH)
     Rf_error("YAML nesting too deep (maximum depth: %d)", YAML_MAX_DEPTH);
   p->cur++;
-  int count = yaml_flow_count(p->cur, p->end, '}');
+  R_xlen_t count = yaml_flow_count(p->cur, p->end, '}');
   SEXP out, names;
   PROTECT(out = Rf_allocVector(VECSXP, count));
   PROTECT(names = Rf_allocVector(STRSXP, count));
   Rf_namesgets(out, names);
-  for (int i = 0; i < count; i++) {
+  for (R_xlen_t i = 0; i < count; i++) {
     yaml_inline_ws(p);
     const char *colon = yaml_flow_colon(p->cur, p->end);
     const char *key_end = colon == NULL ? yaml_flow_scan(p->cur, p->end, 1) : colon;
@@ -1119,15 +1159,16 @@ static SEXP yaml_parse_block_scalar(yaml_parser *p, const int parent_indent,
 
   char *buf = R_alloc((size_t) (stop - p->cur) + 2, 1);
   char *d = buf;
-  int text = 0, spaced = 0;
+  int text = 0, text_break = 0, spaced = 0;
   size_t empty = 0;
   scan = p->cur;
   while (scan < stop) {
     const char *next = yaml_raw_line(scan, stop, &line_end);
+    const int line_break = next > scan && next[-1] == '\n';
     const char *content = scan;
     while (content < line_end && content - scan < content_indent && *content == ' ') content++;
     if (content == line_end) {
-      empty++;
+      if (line_break) empty++;
     } else {
       const int more = yaml_space(*content);
       size_t breaks = text ? empty + 1 : empty;
@@ -1139,13 +1180,14 @@ static SEXP yaml_parse_block_scalar(yaml_parser *p, const int parent_indent,
       memcpy(d, content, (size_t) (line_end - content));
       d += line_end - content;
       text = 1;
+      text_break = line_break;
       spaced = more;
       empty = 0;
     }
     scan = next;
   }
   p->cur = stop;
-  if (chomp >= 0 && text) *d++ = '\n';
+  if (chomp >= 0 && text && text_break) *d++ = '\n';
   if (chomp > 0) {
     while (empty--) *d++ = '\n';
   }
@@ -1157,7 +1199,7 @@ static SEXP yaml_parse_mapping(yaml_parser *p, const int indent, const int depth
   if (depth > YAML_MAX_DEPTH)
     Rf_error("YAML nesting too deep (maximum depth: %d)", YAML_MAX_DEPTH);
   if (compact != NULL) p->cur = compact->next;
-  int count = yaml_count_siblings(p, indent, 0) + (compact != NULL);
+  R_xlen_t count = yaml_count_siblings(p, indent, 0) + (compact != NULL);
   if (p->err || count == 0) {
     p->err = 1;
     return R_NilValue;
@@ -1168,7 +1210,7 @@ static SEXP yaml_parse_mapping(yaml_parser *p, const int indent, const int depth
   PROTECT(names = Rf_allocVector(STRSXP, count));
   Rf_namesgets(out, names);
 
-  for (int i = 0; i < count; i++) {
+  for (R_xlen_t i = 0; i < count; i++) {
     yaml_line line;
     if (i == 0 && compact != NULL) {
       line = *compact;
@@ -1229,7 +1271,7 @@ static SEXP yaml_parse_sequence(yaml_parser *p, const int indent, const int dept
   if (depth > YAML_MAX_DEPTH)
     Rf_error("YAML nesting too deep (maximum depth: %d)", YAML_MAX_DEPTH);
   if (compact != NULL) p->cur = compact->next;
-  int count = yaml_count_siblings(p, indent, 1) + (compact != NULL);
+  R_xlen_t count = yaml_count_siblings(p, indent, 1) + (compact != NULL);
   if (p->err || count == 0) {
     p->err = 1;
     return R_NilValue;
@@ -1237,7 +1279,7 @@ static SEXP yaml_parse_sequence(yaml_parser *p, const int indent, const int dept
   SEXP out;
   PROTECT(out = Rf_allocVector(VECSXP, count));
 
-  for (int i = 0; i < count; i++) {
+  for (R_xlen_t i = 0; i < count; i++) {
     yaml_line line;
     if (i == 0 && compact != NULL) {
       line = *compact;
@@ -1319,12 +1361,26 @@ static SEXP yaml_parse_block(yaml_parser *p, const int depth) {
 // minimal YAML encoder --------------------------------------------------------
 
 static void yaml_encode_indent(nano_buf *buf, const int indent) {
-  for (int i = 0; i < indent; i++) nano_buf_char(buf, ' ');
+  nano_buf_ensure(buf, (size_t) indent);
+  memset(buf->buf + buf->cur, ' ', (size_t) indent);
+  buf->cur += (size_t) indent;
 }
 
 static void yaml_encode_string(nano_buf *buf, const char *s) {
+  if (!yaml_valid_utf8(s, s + strlen(s))) {
+    if (buf->len) free(buf->buf);
+    Rf_error("YAML strings must be valid UTF-8");
+  }
   nano_buf_char(buf, '"');
   while (*s) {
+    const char *start = s;
+    unsigned char c;
+    while ((c = (unsigned char) *s) >= 0x20 && c != 0x7F &&
+           c != '"' && c != '\\' && c != 0xC2 && c != 0xEF) s++;
+    if (s > start) {
+      nano_buf_str(buf, start, (size_t) (s - start));
+      continue;
+    }
     switch (*s) {
       case '"': nano_buf_str(buf, "\\\"", 2); break;
       case '\\': nano_buf_str(buf, "\\\\", 2); break;
@@ -1506,6 +1562,10 @@ SEXP secretbase_yamlenc(SEXP x) {
   NANO_ALLOC(&buf, SB_INIT_BUFSIZE);
   yaml_encode_value(&buf, x, 0);
   nano_buf_char(&buf, '\n');
+  if (buf.cur > (size_t) INT_MAX) {
+    NANO_FREE(buf);
+    Rf_error("YAML output exceeds maximum string length");
+  }
 
   SEXP out;
   PROTECT(out = Rf_allocVector(STRSXP, 1));
@@ -1534,8 +1594,7 @@ SEXP secretbase_yamldec(SEXP x) {
     default:
       return Rf_allocVector(VECSXP, 0);
   }
-  if (memchr(p.cur, '\0', (size_t) (p.end - p.cur)) != NULL)
-    return Rf_allocVector(VECSXP, 0);
+  if (!yaml_valid_utf8(p.cur, p.end)) return Rf_allocVector(VECSXP, 0);
 
   yaml_line line;
   SEXP out = NULL;
@@ -1567,7 +1626,8 @@ SEXP secretbase_yamldec(SEXP x) {
 
   if (out == NULL) {
     if (yaml_peek_line(&p, &line) &&
-        !(line.indent == 0 && strncmp(line.start, "...", 3) == 0 &&
+        !(line.indent == 0 && line.end - line.start >= 3 &&
+          strncmp(line.start, "...", 3) == 0 &&
           yaml_scalar_end(line.start, line.end) - line.start == 3))
       out = yaml_parse_block(&p, 1);
     else
