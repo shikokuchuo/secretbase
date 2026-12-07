@@ -311,6 +311,8 @@ SEXP secretbase_cborenc(SEXP);
 SEXP secretbase_cbordec(SEXP);
 SEXP secretbase_jsonenc(SEXP);
 SEXP secretbase_jsondec(SEXP);
+SEXP secretbase_yamlenc(SEXP);
+SEXP secretbase_yamldec(SEXP);
 SEXP secretbase_sha3(SEXP, SEXP, SEXP);
 SEXP secretbase_sha3_file(SEXP, SEXP, SEXP);
 SEXP secretbase_shake256(SEXP, SEXP, SEXP);

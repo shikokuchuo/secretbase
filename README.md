@@ -30,7 +30,7 @@ serialization mechanism.
 Implements the SHA-256, SHA-3 and ‘Keccak’ cryptographic hash functions,
 SHAKE256 extendable-output function (XOF), ‘SipHash’ pseudo-random
 function, base64 (including the URL-safe variant) and base58 encoding,
-‘CBOR’ and ‘JSON’ serialization.
+‘CBOR’, ‘JSON’ and minimal ‘YAML’ serialization.
 
 | Function                       | Purpose                                  |
 |--------------------------------|------------------------------------------|
@@ -41,6 +41,7 @@ function, base64 (including the URL-safe variant) and base58 encoding,
 | `base58enc()` `base58dec()`    | Base58 encoding with checksum            |
 | `cborenc()` `cbordec()`        | CBOR serialization                       |
 | `jsonenc()` `jsondec()`        | JSON serialization                       |
+| `yamlenc()` `yamldec()`        | Minimal YAML serialization               |
 
 ### Installation
 
@@ -228,6 +229,31 @@ jsondec('{"name": "John", "age": 30, "active": true}')
 #> 
 #> $active
 #> [1] TRUE
+```
+
+#### YAML
+
+Minimal YAML encoder/decoder for block mappings, sequences and scalar
+values:
+
+``` r
+yaml <- yamlenc(list(name = "example", active = TRUE, values = 1:3))
+yamldec(yaml)
+#> $name
+#> [1] "example"
+#>
+#> $active
+#> [1] TRUE
+#>
+#> $values
+#> $values[[1]]
+#> [1] 1
+#>
+#> $values[[2]]
+#> [1] 2
+#>
+#> $values[[3]]
+#> [1] 3
 ```
 
 ### Implementation

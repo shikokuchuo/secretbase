@@ -1,5 +1,7 @@
 # secretbase (development version)
 
+* `yamlenc()` and `yamldec()` add minimal YAML encoding and decoding for block mappings, sequences and scalar values.
+
 # secretbase 1.3.1
 
 * Fixes possible compilation failures under strict C standards compliance by using the `__asm__` keyword in place of `asm` (thanks @MichaelChirico, #41).

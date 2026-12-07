@@ -34,7 +34,7 @@ Fast and memory-efficient streaming hash functions, binary/text encoding and ser
 
 Hashes strings and raw vectors directly. Stream hashes files which can be larger than memory, as well as in-memory objects through R's serialization mechanism.
 
-Implements the SHA-256, SHA-3 and 'Keccak' cryptographic hash functions, SHAKE256 extendable-output function (XOF), 'SipHash' pseudo-random function, base64 (including the URL-safe variant) and base58 encoding, ‘CBOR’ and 'JSON' serialization.
+Implements the SHA-256, SHA-3 and 'Keccak' cryptographic hash functions, SHAKE256 extendable-output function (XOF), 'SipHash' pseudo-random function, base64 (including the URL-safe variant) and base58 encoding, ‘CBOR’, 'JSON' and minimal 'YAML' serialization.
 
 | Function | Purpose |
 |----------|---------|
@@ -45,6 +45,7 @@ Implements the SHA-256, SHA-3 and 'Keccak' cryptographic hash functions, SHAKE25
 | `base58enc()` `base58dec()` | Base58 encoding with checksum |
 | `cborenc()` `cbordec()` | CBOR serialization |
 | `jsonenc()` `jsondec()`        | JSON serialization                 |
+| `yamlenc()` `yamldec()` | Minimal YAML serialization |
 
 ### Installation
 
@@ -188,6 +189,15 @@ Minimal JSON encoder/decoder for HTTP API request/response bodies:
 ```{r}
 jsonenc(list(name = "John", age = 30L, active = TRUE))
 jsondec('{"name": "John", "age": 30, "active": true}')
+```
+
+#### YAML
+
+Minimal YAML encoder/decoder for block mappings, sequences and scalar values:
+
+```{r}
+yaml <- yamlenc(list(name = "example", active = TRUE, values = 1:3))
+yamldec(yaml)
 ```
 
 ### Implementation

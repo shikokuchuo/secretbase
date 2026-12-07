@@ -35,8 +35,9 @@
 #'
 #' @export
 #'
-base64enc <- function(x, convert = TRUE, url = FALSE)
+base64enc <- function(x, convert = TRUE, url = FALSE) {
   .Call(secretbase_base64enc, x, convert, url)
+}
 
 #' Base64 Decode
 #'
@@ -75,8 +76,9 @@ base64enc <- function(x, convert = TRUE, url = FALSE)
 #'
 #' @export
 #'
-base64dec <- function(x, convert = TRUE, url = FALSE)
+base64dec <- function(x, convert = TRUE, url = FALSE) {
   .Call(secretbase_base64dec, x, convert, url)
+}
 
 #' Base58 Encode
 #'
@@ -303,3 +305,88 @@ jsonenc <- function(x) .Call(secretbase_jsonenc, x)
 #'
 #' @export
 jsondec <- function(x) .Call(secretbase_jsondec, x)
+
+#' YAML Encode
+#'
+#' Minimal YAML encoder. Converts R objects to indentation-based YAML mappings
+#' and sequences.
+#'
+#' This is a minimal implementation which emits only the subset understood by
+#' [yamldec()]. Strings and mapping keys are always double-quoted.
+#'
+#' @section Type Mappings:
+#' \itemize{
+#'   \item Named list -> block mapping
+#'   \item Unnamed list -> block sequence
+#'   \item Character -> double-quoted string (with escaping)
+#'   \item Numeric/integer -> number
+#'   \item Logical -> `true`/`false`
+#'   \item `NULL`, `NA` -> `null`
+#'   \item `Inf`, `-Inf`, `NaN` -> `.inf`, `-.inf`, `.nan`
+#'   \item Scalars (length 1) -> primitive value
+#'   \item Vectors (length > 1) -> block sequence
+#'   \item Unsupported types (e.g., functions) -> `null`
+#' }
+#'
+#' @param x An R object to encode as YAML.
+#'
+#' @return A character string containing the YAML representation.
+#'
+#' @seealso [yamldec()]
+#'
+#' @examples
+#' yamlenc(list(name = "example", active = TRUE))
+#' yamlenc(list(items = list(list(id = 1L), list(id = 2L))))
+#'
+#' @export
+yamlenc <- function(x) .Call(secretbase_yamlenc, x)
+
+#' YAML Decode
+#'
+#' Minimal YAML parser. Converts YAML block mappings, sequences and scalar
+#' values to R objects.
+#'
+#' @section Type Mappings:
+#' \itemize{
+#'   \item Mapping -> named list
+#'   \item Sequence -> unnamed list
+#'   \item String -> character
+#'   \item Number -> numeric
+#'   \item `true`/`false` -> logical
+#'   \item `null`/`~` -> `NULL`
+#' }
+#'
+#' @section Supported Syntax:
+#' Supports plain, single-quoted and double-quoted scalars, YAML 1.2 core-schema
+#' null/boolean/integer/float forms, comments, blank lines, nested single-line
+#' flow collections, literal `|` and folded `>` block scalars with indentation
+#' and chomping indicators, compact mappings and sequences, and one document
+#' with optional `---` and `...` markers.
+#'
+#' @section YAML Non-conformance:
+#' \itemize{
+#'   \item This implements a YAML subset, not complete YAML 1.2.
+#'   \item Invalid or unsupported YAML returns an empty list instead of
+#'     erroring.
+#'   \item Multiline flow collections and multiline plain/quoted scalars are
+#'     unsupported.
+#'   \item Anchors, aliases, tags, directives, complex keys and multiple
+#'     documents are unsupported.
+#'   \item Mapping keys must be strings; duplicate keys are preserved.
+#'   \item Numbers are returned as doubles.
+#'   \item Nesting depth is limited to 512 levels.
+#' }
+#'
+#' @param x Character string or raw vector containing YAML data.
+#'
+#' @return The corresponding R object, or an empty list for invalid input.
+#'
+#' @seealso [yamlenc()]
+#'
+#' @examples
+#' yamldec("name: example\nactive: true")
+#' yamldec("items:\n  - id: 1\n  - id: 2")
+#' yamldec(yamlenc(list(name = "example", values = 1:3)))
+#'
+#' @export
+yamldec <- function(x) .Call(secretbase_yamldec, x)
