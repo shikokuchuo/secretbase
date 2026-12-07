@@ -1,3 +1,5 @@
+# secretbase (development version)
+
 # secretbase 1.4.0
 
 * `yamlenc()` and `yamldec()` convert R objects to and from a subset of YAML 1.2, including nested data, multi-line strings, flow collections, and common escapes.
