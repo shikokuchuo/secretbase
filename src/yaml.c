@@ -1609,6 +1609,16 @@ SEXP secretbase_yamlenc(SEXP x) {
   return out;
 }
 
+static int yaml_version_directive(const yaml_line *line) {
+  const char *start = line->start;
+  const char *end = yaml_scalar_end(start, line->end);
+  if (end - start < 5 || memcmp(start, "%YAML", 5) != 0) return 0;
+  start += 5;
+  if (start == end || !yaml_space(*start)) return 0;
+  while (start < end && yaml_space(*start)) start++;
+  return end - start == 3 && memcmp(start, "1.2", 3) == 0;
+}
+
 SEXP secretbase_yamldec(SEXP x) {
   yaml_parser p;
   p.err = 0;
@@ -1633,8 +1643,14 @@ SEXP secretbase_yamldec(SEXP x) {
 
   yaml_line line;
   SEXP out = NULL;
-  if (yaml_peek_line(&p, &line) && line.indent == 0 && line.end - line.start >= 3 &&
-      strncmp(line.start, "---", 3) == 0 &&
+  int directive = 0;
+  if (yaml_peek_line(&p, &line) && line.indent == 0 && *line.start == '%') {
+    directive = 1;
+    p.err = !yaml_version_directive(&line);
+    p.cur = line.next;
+  }
+  if (!p.err && yaml_peek_line(&p, &line) && line.indent == 0 &&
+      line.end - line.start >= 3 && strncmp(line.start, "---", 3) == 0 &&
       (line.start + 3 == line.end || yaml_space(line.start[3]))) {
     const char *value = line.start + 3;
     while (value < line.end && yaml_space(*value)) value++;
@@ -1656,6 +1672,8 @@ SEXP secretbase_yamldec(SEXP x) {
         out = yaml_parse_value(&p, value, value_end, line.end, line.indent - 1, 1, 1);
       }
     }
+  } else if (directive) {
+    p.err = 1;
   }
   if (p.err) return Rf_allocVector(VECSXP, 0);
 

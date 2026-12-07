@@ -295,7 +295,8 @@ yamlenc <- function(x) .Call(secretbase_yamlenc, x)
 #' @section Supported syntax:
 #' Plain, quoted and block scalars, including multi-line plain and quoted forms,
 #' YAML 1.2 core-schema values, comments, blank lines, flow collections, compact
-#' collections, and one document with optional `---` and `...` markers.
+#' collections, and one document with optional `---` and `...` markers. A
+#' `%YAML 1.2` directive is supported when followed by `---`.
 #'
 #' @section YAML non-conformance:
 #' \itemize{
@@ -303,8 +304,8 @@ yamlenc <- function(x) .Call(secretbase_yamlenc, x)
 #'     sequence is indistinguishable from a failed decode.
 #'   \item NUL escapes (`\\0`, `\\x00`, `\\u0000` and `\\U00000000`) are unsupported
 #'     because R strings cannot contain NUL.
-#'   \item Anchors, aliases, tags, directives, complex keys and multiple documents
-#'     are unsupported.
+#'   \item Anchors, aliases, tags, other directives, complex keys and multiple
+#'     documents are unsupported.
 #'   \item Mapping keys must be strings. Duplicate keys are preserved.
 #'   \item Nesting is limited to 512 levels; deeper input raises an error.
 #' }
