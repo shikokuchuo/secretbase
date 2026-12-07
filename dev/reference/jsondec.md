@@ -34,14 +34,18 @@ The decoded R object, or an empty list for invalid input.
 
 ## RFC 8259 non-conformance
 
-- Invalid JSON returns an empty list.
+- Invalid JSON returns an empty list, so a top-level empty array is
+  indistinguishable from a failed decode.
+
+- NUL escapes (`\\u0000`) are unsupported because R strings cannot
+  contain NUL.
 
 - Duplicate keys are preserved.
 
 - Some non-standard numbers are accepted. Invalid escapes are output
   literally, and incomplete Unicode escapes are tolerated.
 
-- Nesting is limited to 512 levels.
+- Nesting is limited to 512 levels; deeper input raises an error.
 
 ## See also
 

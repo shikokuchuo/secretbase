@@ -76,11 +76,14 @@
     <h2 id="rfc-non-conformance">RFC 8259 non-conformance<a class="anchor" aria-label="anchor" href="#rfc-non-conformance"></a></h2>
 
 
-<ul><li><p>Invalid JSON returns an empty list.</p></li>
+<ul><li><p>Invalid JSON returns an empty list, so a top-level empty array is
+indistinguishable from a failed decode.</p></li>
+<li><p>NUL escapes (<code>\\u0000</code>) are unsupported because R strings cannot
+contain NUL.</p></li>
 <li><p>Duplicate keys are preserved.</p></li>
 <li><p>Some non-standard numbers are accepted. Invalid escapes are output
 literally, and incomplete Unicode escapes are tolerated.</p></li>
-<li><p>Nesting is limited to 512 levels.</p></li>
+<li><p>Nesting is limited to 512 levels; deeper input raises an error.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

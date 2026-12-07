@@ -7,6 +7,12 @@
   [`yamldec()`](https://shikokuchuo.net/secretbase/dev/reference/yamldec.md)
   convert R objects to and from a subset of YAML 1.2, including nested
   data, multi-line strings, flow collections, and common escapes.
+- [`jsonenc()`](https://shikokuchuo.net/secretbase/dev/reference/jsonenc.md)
+  and
+  [`jsondec()`](https://shikokuchuo.net/secretbase/dev/reference/jsondec.md)
+  handle numbers independently of the numeric locale, and
+  [`jsondec()`](https://shikokuchuo.net/secretbase/dev/reference/jsondec.md)
+  rejects NUL escapes with an empty list instead of raising an error.
 
 ## secretbase 1.3.1
 
