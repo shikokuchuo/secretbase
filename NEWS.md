@@ -1,6 +1,7 @@
 # secretbase (development version)
 
 * `yamlenc()` and `yamldec()` convert R objects to and from a subset of YAML 1.2, including nested data, multi-line strings, flow collections, and common escapes.
+* `jsonenc()` and `jsondec()` handle numbers independently of the numeric locale, and `jsondec()` rejects NUL escapes with an empty list instead of raising an error.
 
 # secretbase 1.3.1
 

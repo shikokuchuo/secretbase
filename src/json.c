@@ -1,5 +1,6 @@
 // secretbase ------------------------------------------------------------------
 
+#include <locale.h>
 #include "Rinternals.h"
 #include "secret.h"
 
@@ -131,7 +132,7 @@ static SEXP json_parse_string(const char **p, int *err) {
               }
               // If no valid low surrogate follows, cp remains as-is (invalid but tolerated)
             }
-            
+            if (cp == 0) { *err = 1; return R_NilValue; }
             d = utf8_encode_cp(d, cp);
           } else {
             // Invalid \u sequence, output literally
@@ -151,10 +152,46 @@ static SEXP json_parse_string(const char **p, int *err) {
 }
 
 static SEXP json_parse_number(const char **p, int *err) {
-  char *end;
-  double val = strtod(*p, &end);
-  if (end == *p) { *err = 1; return R_NilValue; }
-  *p = end;
+  const char *point = localeconv()->decimal_point;
+  if (strcmp(point, ".") == 0) {
+    char *end;
+    double val = strtod(*p, &end);
+    if (end == *p) { *err = 1; return R_NilValue; }
+    *p = end;
+    return Rf_ScalarReal(val);
+  }
+
+  const char *start = *p;
+  const char *end = start;
+  while (*end && *end != ',' && *end != ']' && *end != '}' &&
+         *end != ' ' && *end != '\t' && *end != '\n' && *end != '\r') end++;
+  const size_t len = (size_t) (end - start);
+  const size_t plen = strlen(point);
+  size_t size = len + 1;
+  for (const char *s = start; s < end; s++) if (*s == '.') size += plen - 1;
+
+  char *buf = R_alloc(size, 1);
+  char *d = buf;
+  for (const char *s = start; s < end; s++) {
+    if (*s == '.') {
+      memcpy(d, point, plen);
+      d += plen;
+    } else {
+      *d++ = *s;
+    }
+  }
+  *d = '\0';
+
+  char *num_end;
+  double val = strtod(buf, &num_end);
+  if (num_end == buf) { *err = 1; return R_NilValue; }
+  const char *s = start;
+  d = buf;
+  while (d < num_end) {
+    d += *s == '.' ? plen : 1;
+    s++;
+  }
+  *p = s;
   return Rf_ScalarReal(val);
 }
 
@@ -329,7 +366,19 @@ static void json_encode_value(nano_buf *buf, SEXP x) {
       const double *p = (const double *) DATAPTR_RO(x);
       JSON_VEC_LOOP(buf, n,
         if (ISNA(p[i]) || ISNAN(p[i])) nano_buf_str(buf, "null", 4);
-        else { len = snprintf(tmp, sizeof(tmp), "%.15g", p[i]); nano_buf_str(buf, tmp, len); });
+        else {
+          len = snprintf(tmp, sizeof(tmp), "%.15g", p[i]);
+          if (R_FINITE(p[i])) {
+            int n = 0;
+            for (int j = 0; j < len; j++) {
+              const char c = tmp[j];
+              if ((c >= '0' && c <= '9') || c == '-' || c == '+' || c == 'e') tmp[n++] = c;
+              else if (n == 0 || tmp[n - 1] != '.') tmp[n++] = '.';
+            }
+            len = n;
+          }
+          nano_buf_str(buf, tmp, len);
+        });
       break;
     }
     case STRSXP: {

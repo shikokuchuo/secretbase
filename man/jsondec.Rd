@@ -30,11 +30,14 @@ Converts JSON data to R objects for HTTP API responses.
 \section{RFC 8259 non-conformance}{
 
 \itemize{
-\item Invalid JSON returns an empty list.
+\item Invalid JSON returns an empty list, so a top-level empty array is
+indistinguishable from a failed decode.
+\item NUL escapes (\verb{\\\\u0000}) are unsupported because R strings cannot
+contain NUL.
 \item Duplicate keys are preserved.
 \item Some non-standard numbers are accepted. Invalid escapes are output
 literally, and incomplete Unicode escapes are tolerated.
-\item Nesting is limited to 512 levels.
+\item Nesting is limited to 512 levels; deeper input raises an error.
 }
 }
 
