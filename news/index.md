@@ -1,6 +1,22 @@
 # Changelog
 
+## secretbase 1.4.0
+
+- [`yamlenc()`](https://shikokuchuo.net/secretbase/reference/yamlenc.md)
+  and
+  [`yamldec()`](https://shikokuchuo.net/secretbase/reference/yamldec.md)
+  convert R objects to and from a subset of YAML 1.2, including nested
+  data, multi-line strings, flow collections, and common escapes.
+- [`jsonenc()`](https://shikokuchuo.net/secretbase/reference/jsonenc.md)
+  and
+  [`jsondec()`](https://shikokuchuo.net/secretbase/reference/jsondec.md)
+  handle numbers independently of the numeric locale, and
+  [`jsondec()`](https://shikokuchuo.net/secretbase/reference/jsondec.md)
+  rejects NUL escapes with an empty list instead of raising an error.
+
 ## secretbase 1.3.1
+
+CRAN release: 2026-09-25
 
 - Fixes possible compilation failures under strict C standards
   compliance by using the `__asm__` keyword in place of `asm` (thanks

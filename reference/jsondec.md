@@ -1,7 +1,6 @@
-# JSON Decode
+# JSON Decoding
 
-Minimal JSON parser. Converts JSON to R objects with proper type
-handling.
+Converts JSON data to R objects for HTTP API responses.
 
 ## Usage
 
@@ -13,47 +12,40 @@ jsondec(x)
 
 - x:
 
-  Character string or raw vector containing JSON data.
+  a character string or raw vector containing JSON data.
 
 ## Value
 
-The corresponding R object, or an empty list for invalid input.
+The decoded R object, or an empty list for invalid input.
 
-## Details
+## Type mappings
 
-This is a minimal implementation designed for parsing HTTP API
-responses.
+- Object [`{}`](https://rdrr.io/r/base/Paren.html): named list
 
-## Type Mappings
+- Array `[]`: unnamed list
 
-- Object [`{}`](https://rdrr.io/r/base/Paren.html) -\> named list
+- String: character
 
-- Array `[]` -\> unnamed list
+- Number: double
 
-- String -\> character
+- `true` or `false`: logical
 
-- Number -\> numeric
+- `null`: `NULL`
 
-- `true`/`false` -\> logical
+## RFC 8259 non-conformance
 
-- `null` -\> `NULL`
+- Invalid JSON returns an empty list, so a top-level empty array is
+  indistinguishable from a failed decode.
 
-## RFC 8259 Non-conformance
+- NUL escapes (`\\u0000`) are unsupported because R strings cannot
+  contain NUL.
 
-- Invalid JSON returns an empty list instead of erroring.
+- Duplicate keys are preserved.
 
-- Duplicate keys are preserved; R accessors (`$`, `[[`) return first
-  match.
+- Some non-standard numbers are accepted. Invalid escapes are output
+  literally, and incomplete Unicode escapes are tolerated.
 
-- Non-standard number forms may be accepted (e.g., leading zeros,
-  hexadecimal).
-
-- Invalid escape sequences are output literally (e.g., `\\uZZZZ` becomes
-  `"uZZZZ"`).
-
-- Incomplete Unicode escape sequences for emoji are tolerated.
-
-- Nesting depth is limited to 512 levels.
+- Nesting is limited to 512 levels; deeper input raises an error.
 
 ## See also
 

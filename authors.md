@@ -22,16 +22,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/shikokuchuo/secretbase/blob/v1.3.1/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/shikokuchuo/secretbase/blob/release/DESCRIPTION)
 
 Gao C (2026). *secretbase: Cryptographic Hash Functions and Data
-Encoding*. R package version 1.3.1,
+Encoding*. R package version 1.4.0,
 <https://shikokuchuo.net/secretbase/>.
 
     @Manual{,
       title = {secretbase: Cryptographic Hash Functions and Data Encoding},
       author = {Charlie Gao},
       year = {2026},
-      note = {R package version 1.3.1},
+      note = {R package version 1.4.0},
       url = {https://shikokuchuo.net/secretbase/},
     }

@@ -1,7 +1,6 @@
-# CBOR Decode
+# CBOR Decoding
 
-Decode CBOR (Concise Binary Object Representation, RFC 8949) data to an
-R object.
+Decodes Concise Binary Object Representation (CBOR, RFC 8949) data.
 
 ## Usage
 
@@ -13,7 +12,7 @@ cbordec(x)
 
 - x:
 
-  A raw vector containing CBOR-encoded data.
+  a raw vector containing CBOR data.
 
 ## Value
 
@@ -23,28 +22,25 @@ The decoded R object.
 
 CBOR types map to R types as follows:
 
-- Integers: integer (if within range) or double
+- Integers: integer if in range, otherwise double
 
-- Float16/Float32/Float64: double
+- Floats: double
 
-- Byte strings: raw vectors
+- Byte strings: raw
 
 - Text strings: character
 
 - false/true: logical
 
-- null: NULL
+- null: `NULL`
 
-- undefined: NA
+- undefined: `NA`
 
-- Arrays: lists
+- Arrays: unnamed lists
 
-- Maps: named lists (keys must be text strings)
+- Maps: named lists, with text string keys
 
-Note: CBOR arrays always decode to lists, so R atomic vectors encoded
-via
-[`cborenc()`](https://shikokuchuo.net/secretbase/reference/cborenc.md)
-will decode to lists rather than vectors.
+Arrays always decode as lists, including encoded atomic vectors.
 
 ## See also
 
@@ -53,7 +49,6 @@ will decode to lists rather than vectors.
 ## Examples
 
 ``` r
-# Round-trip encoding
 original <- list(a = 1L, b = "test", c = TRUE)
 cbordec(cborenc(original))
 #> $a

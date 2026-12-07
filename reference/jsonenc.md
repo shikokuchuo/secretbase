@@ -1,6 +1,6 @@
-# JSON Encode
+# JSON Encoding
 
-Minimal JSON encoder. Converts an R object to a JSON string.
+Converts an R object to a JSON string for HTTP API request bodies.
 
 ## Usage
 
@@ -12,36 +12,27 @@ jsonenc(x)
 
 - x:
 
-  An R object to encode as JSON.
+  an R object.
 
 ## Value
 
-A character string containing the JSON representation.
+A JSON character string.
 
-## Details
+## Type mappings
 
-This is a minimal implementation designed for creating HTTP API request
-bodies.
+- Named list: object [`{}`](https://rdrr.io/r/base/Paren.html)
 
-## Type Mappings
+- Unnamed list or vector: array `[]`
 
-- Named list -\> object [`{}`](https://rdrr.io/r/base/Paren.html)
+- Scalar: primitive value
 
-- Unnamed list -\> array `[]`
+- Character: string, with escaping
 
-- Character -\> string (with escaping)
+- Numeric or integer: number
 
-- Numeric/integer -\> number
+- Logical: `true` or `false`
 
-- Logical -\> `true`/`false`
-
-- `NULL`, `NA` -\> `null`
-
-- Scalars (length 1) -\> primitive value
-
-- Vectors (length \> 1) -\> array `[]`
-
-- Unsupported types (e.g., functions) -\> `null`
+- `NULL`, `NA` or unsupported type: `null`
 
 ## See also
 

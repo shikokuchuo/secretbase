@@ -8,30 +8,22 @@
  \/_______/
 ```
 
-[![Ask
-DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/shikokuchuo/secretbase)
+Fast, memory-efficient streaming hashes, binary/text encoding, and
+serialization.
 
-Fast and memory-efficient streaming hash functions, binary/text encoding
-and serialization.
+Hashes strings and raw vectors directly. Streams objects through R
+serialization and files larger than memory.
 
-Hashes strings and raw vectors directly. Stream hashes files which can
-be larger than memory, as well as in-memory objects through R’s
-serialization mechanism.
-
-Implements the SHA-256, SHA-3 and ‘Keccak’ cryptographic hash functions,
-SHAKE256 extendable-output function (XOF), ‘SipHash’ pseudo-random
-function, base64 (including the URL-safe variant) and base58 encoding,
-‘CBOR’ and ‘JSON’ serialization.
-
-| Function | Purpose |
+| Functions | Purpose |
 |----|----|
 | [`sha3()`](https://shikokuchuo.net/secretbase/reference/sha3.md) [`sha256()`](https://shikokuchuo.net/secretbase/reference/sha256.md) [`keccak()`](https://shikokuchuo.net/secretbase/reference/keccak.md) | Cryptographic hashes |
 | [`shake256()`](https://shikokuchuo.net/secretbase/reference/shake256.md) | Extendable-output function (XOF) |
-| [`siphash13()`](https://shikokuchuo.net/secretbase/reference/siphash13.md) | Keyed, fast pseudo-random function |
-| [`base64enc()`](https://shikokuchuo.net/secretbase/reference/base64enc.md) [`base64dec()`](https://shikokuchuo.net/secretbase/reference/base64dec.md) | Base64 encoding (incl. URL-safe variant) |
-| [`base58enc()`](https://shikokuchuo.net/secretbase/reference/base58enc.md) [`base58dec()`](https://shikokuchuo.net/secretbase/reference/base58dec.md) | Base58 encoding with checksum |
+| [`siphash13()`](https://shikokuchuo.net/secretbase/reference/siphash13.md) | Fast keyed pseudorandom function |
+| [`base64enc()`](https://shikokuchuo.net/secretbase/reference/base64enc.md) [`base64dec()`](https://shikokuchuo.net/secretbase/reference/base64dec.md) | Base64, including URL-safe base64url |
+| [`base58enc()`](https://shikokuchuo.net/secretbase/reference/base58enc.md) [`base58dec()`](https://shikokuchuo.net/secretbase/reference/base58dec.md) | Base58 with checksum |
 | [`cborenc()`](https://shikokuchuo.net/secretbase/reference/cborenc.md) [`cbordec()`](https://shikokuchuo.net/secretbase/reference/cbordec.md) | CBOR serialization |
 | [`jsonenc()`](https://shikokuchuo.net/secretbase/reference/jsonenc.md) [`jsondec()`](https://shikokuchuo.net/secretbase/reference/jsondec.md) | JSON serialization |
+| [`yamlenc()`](https://shikokuchuo.net/secretbase/reference/yamlenc.md) [`yamldec()`](https://shikokuchuo.net/secretbase/reference/yamldec.md) | Minimal YAML serialization |
 
 ### Installation
 
@@ -39,8 +31,6 @@ function, base64 (including the URL-safe variant) and base58 encoding,
 
 install.packages("secretbase")
 ```
-
-### Get Started
 
 ``` r
 
@@ -51,7 +41,7 @@ library(secretbase)
 
 #### SHA-3
 
-Specify `bits` as `224`, `256`, `384` or `512`:
+Set `bits` to `224`, `256`, `384` or `512`:
 
 ``` r
 
@@ -72,7 +62,7 @@ sha256("secret base")
 #> [1] "1951c1ca3d50e95e6ede2b1c26fefd0f0e8eba1e51a837f8ccefb583a2b686fe"
 ```
 
-For HMAC, pass a character string or raw vector to `key`:
+For HMAC, supply a character string or raw vector as `key`:
 
 ``` r
 
@@ -90,9 +80,8 @@ keccak("secret base", bits = 384L)
 
 #### SHAKE256
 
-An extendable-output function (XOF). Specify arbitrary `bits`. May be
-used as deterministic random seeds for R’s pseudo random number
-generators (RNGs) - use `convert = NA` for integer output:
+Supports arbitrary output sizes. Use `bits = 32L` and `convert = NA` for
+a deterministic integer seed for R’s random number generators:
 
 ``` r
 
@@ -100,16 +89,14 @@ shake256("秘密の基地の中", bits = 32L, convert = NA)
 #> [1] 2000208511
 ```
 
-For use in parallel computing, this is a valid method for reducing to a
-negligible probability that RNGs in each process may overlap. This may
-be especially suitable when first-best alternatives such as using
-recursive streams are too expensive or unable to preserve
-reproducibility. ^(\[1\])
+For parallel computing, these seeds make overlap between random streams
+negligible. This helps when recursive streams are too costly or cannot
+preserve reproducibility. ^(\[1\])
 
 #### SipHash
 
-SipHash-1-3 is a fast, keyed pseudo-random function. Pass to `key` up to
-16 bytes (128 bits):
+SipHash-1-3 is a fast keyed pseudorandom function. Supply up to 16 bytes
+(128 bits) as `key`: ^(\[2\])
 
 ``` r
 
@@ -119,17 +106,9 @@ siphash13("secret base", key = "秘密の基地の中")
 
 ### Streaming
 
-All hash functions above support streaming of R objects and files.
-
-#### R Objects
-
-Character strings and raw vectors are hashed directly. All other objects
-are stream hashed using R serialization:
-
-- memory-efficient as performed without allocation of the serialized
-  object
-- portable as uses serialization version 3, big-endian representation,
-  skipping headers
+All hash functions stream R objects and files. Strings and raw vectors
+are hashed directly. Other objects use portable R serialization version
+3 (big-endian) without allocating the serialized object.
 
 ``` r
 
@@ -139,14 +118,12 @@ sha3(NULL)
 #> [1] "b3e37e4c5def1bfb2841b79ef8503b83d1fed46836b5b913d7c16de92966dcee"
 ```
 
-#### Files
-
-Files are read and hashed incrementally, accepting files larger than
-memory:
+Files are hashed incrementally and can exceed available memory:
 
 ``` r
 
-file <- tempfile(); cat("secret base", file = file)
+file <- tempfile()
+cat("secret base", file = file)
 sha3(file = file)
 #> [1] "a721d57570e7ce366adee2fccbe9770723c6e3622549c31c7cab9dbb4a795520"
 ```
@@ -167,8 +144,7 @@ base64dec(base64enc(data.frame()), convert = NA)
 #> data frame with 0 columns and 0 rows
 ```
 
-Set `url = TRUE` for the URL- and filename-safe variant (RFC 4648
-section 5), which uses the `-` and `_` alphabet without padding:
+Use `url = TRUE` for unpadded URL-safe base64url (RFC 4648 section 5):
 
 ``` r
 
@@ -180,7 +156,7 @@ base64dec(base64enc("secret base", url = TRUE), url = TRUE)
 
 #### Base58
 
-Includes a 4-byte checksum (double SHA-256), verified on decode:
+Uses a 4-byte double-SHA-256 checksum, validated during decoding:
 
 ``` r
 
@@ -198,9 +174,8 @@ base58dec(base58enc(data.frame()), convert = NA)
 
 #### CBOR
 
-Encode R objects to CBOR (RFC 8949) - a compact binary format. Supports
-integers, doubles, strings, raw vectors, logical, NULL, and lists (named
-lists become maps):
+Compact binary serialization (RFC 8949) for scalars, vectors, and lists.
+Named lists become maps:
 
 ``` r
 
@@ -219,7 +194,7 @@ cbordec(cborenc(list(a = 1L, b = "hello", c = TRUE)))
 
 #### JSON
 
-Minimal JSON encoder/decoder for HTTP API request/response bodies:
+Minimal JSON for HTTP API request and response bodies:
 
 ``` r
 
@@ -234,6 +209,31 @@ jsondec('{"name": "John", "age": 30, "active": true}')
 #> 
 #> $active
 #> [1] TRUE
+```
+
+#### YAML
+
+Minimal YAML for block mappings, sequences, and scalars:
+
+``` r
+
+yaml <- yamlenc(list(name = "example", active = TRUE, values = 1:3))
+yamldec(yaml)
+#> $name
+#> [1] "example"
+#> 
+#> $active
+#> [1] TRUE
+#> 
+#> $values
+#> $values[[1]]
+#> [1] 1
+#> 
+#> $values[[2]]
+#> [1] 2
+#> 
+#> $values[[3]]
+#> [1] 3
 ```
 
 ### Implementation
@@ -266,23 +266,29 @@ The base58 implementation is based on ‘libbase58’ by Luke Dashjr at
 
 The CBOR implementation follows RFC 8949, *“Concise Binary Object
 Representation (CBOR)”*, available at
-<https://www.rfc-editor.org/rfc/rfc8949>.
+<https://www.rfc-editor.org/info/rfc8949/>.
 
 The JSON implementation is not fully compliant with RFC 8259, *“The
 JavaScript Object Notation (JSON) Data Interchange Format”*, available
-at <https://www.rfc-editor.org/rfc/rfc8259>.
+at <https://www.rfc-editor.org/info/rfc8259/>.
+
+The YAML implementation supports a subset of YAML 1.2, including the
+core schema, and is not fully compliant with the specification at
+<https://yaml.org/spec/1.2.2/>.
 
 ### References
 
 \[1\] Pierre L’Ecuyer, David Munger, Boris Oreshkin and Richard Simard
 (2017), *“Random numbers for parallel computers: Requirements and
 methods, with emphasis on GPUs”*, Mathematics and Computers in
-Simulation, Vol. 135, May 2017, pp. 3-17
-[doi:10.1016/j.matcom.2016.05.00](https://doi.org/10.1016/j.matcom.2016.05.005).
+Simulation, 135, 3-17.
+[doi:10.1016/j.matcom.2016.05.005](https://doi.org/10.1016/j.matcom.2016.05.005).
 
 \[2\] Jean-Philippe Aumasson and Daniel J. Bernstein (2012), *“SipHash:
-a fast short-input PRF”*, Paper 2012/351, Cryptology ePrint Archive,
+a fast short-input PRF”*, Cryptology ePrint Archive, Paper 2012/351.
 <https://ia.cr/2012/351>.
+
+–
 
 ### Links
 
@@ -293,11 +299,9 @@ SipHash streaming implementation:
 <https://github.com/c-util/c-siphash>  
 SipHash reference implementation: <https://github.com/veorq/SipHash>  
 libbase58: <https://github.com/luke-jr/libbase58>  
-CBOR RFC 8949: <https://www.rfc-editor.org/rfc/rfc8949>  
-JSON RFC 8259: <https://www.rfc-editor.org/rfc/rfc8259>
+CBOR RFC 8949: <https://www.rfc-editor.org/info/rfc8949/>  
+JSON RFC 8259: <https://www.rfc-editor.org/info/rfc8259/>  
+YAML 1.2 specification: <https://yaml.org/spec/1.2.2/>
 
-–
-
-Please note that this project is released with a [Contributor Code of
-Conduct](https://shikokuchuo.net/secretbase/CODE_OF_CONDUCT.html). By
-participating in this project you agree to abide by its terms.
+Participation is governed by the [Contributor Code of
+Conduct](https://shikokuchuo.net/secretbase/CODE_OF_CONDUCT.html).

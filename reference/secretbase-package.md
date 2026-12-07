@@ -6,8 +6,8 @@ hashes files which can be larger than memory, as well as in-memory
 objects through R's serialization mechanism. Implements the SHA-256,
 SHA-3 and 'Keccak' cryptographic hash functions, SHAKE256
 extendable-output function (XOF), 'SipHash' pseudo-random function,
-base64 (including the URL-safe variant) and base58 encoding, 'CBOR' and
-'JSON' serialization.
+base64 (including the URL-safe variant) and base58 encoding, 'CBOR',
+'JSON' and minimal 'YAML' serialization.
 
 ## See also
 
@@ -31,8 +31,8 @@ Authors:
 
 Other contributors:
 
-- Posit Software, PBC ([ROR](https://ror.org/03wc8by49)) \[copyright
-  holder, funder\]
+- Posit Software, PBC (ROR: 03wc8by49, `https://ror.org/03wc8by49`)
+  \[copyright holder, funder\]
 
 - Hibiki AI Limited \[copyright holder\]
 

@@ -1,7 +1,6 @@
-# Base64 Encode
+# Base64 Encoding
 
-Encodes a character string, raw vector or other object to base64
-encoding.
+Encodes an object to base64.
 
 ## Usage
 
@@ -17,33 +16,25 @@ base64enc(x, convert = TRUE, url = FALSE)
 
 - convert:
 
-  logical `TRUE` to encode to a character string or `FALSE` to a raw
-  vector.
+  logical `TRUE` for a character string or `FALSE` for a raw vector.
 
 - url:
 
-  logical `TRUE` to use the URL- and filename-safe base64url alphabet
-  without padding, or `FALSE` (the default) for standard base64.
+  logical `TRUE` for unpadded base64url (RFC 4648 section 5), which uses
+  `-` and `_` instead of `+` and `/`, or `FALSE` for standard base64.
 
 ## Value
 
-A character string or raw vector depending on the value of `convert`.
+A character string or raw vector, as set by `convert`.
 
 ## Details
 
-A character string or raw vector (with no attributes) is encoded as is,
-whilst all other objects are first serialized (using R serialisation
-version 3, big-endian representation).
-
-Set `url = TRUE` for the URL- and filename-safe variant (RFC 4648
-section 5), which substitutes `-` and `_` for `+` and `/` and omits
-padding (`=`), making the output safe to use within URLs and filenames
-without further escaping.
+Character strings and raw vectors without attributes are encoded
+directly. Other objects use R serialization version 3 (big-endian).
 
 ## References
 
-This implementation is based that by 'The Mbed TLS Contributors' under
-the 'Mbed TLS' Trusted Firmware Project at
+Based on Mbed TLS by 'The Mbed TLS Contributors':
 <https://www.trustedfirmware.org/projects/mbed-tls>.
 
 ## See also
@@ -58,7 +49,7 @@ base64enc("secret base")
 base64enc(as.raw(c(1L, 2L, 4L)), convert = FALSE)
 #> [1] 41 51 49 45
 base64enc(data.frame())
-#> [1] "WAoAAAADAAQGAQADBQAAAAAFVVRGLTgAAAMTAAAAAAAABAIAAAABAAQACQAAAAVuYW1lcwAAABAAAAAAAAAEAgAAAAEABAAJAAAACXJvdy5uYW1lcwAAAA0AAAAAAAAEAgAAAAEABAAJAAAABWNsYXNzAAAAEAAAAAEABAAJAAAACmRhdGEuZnJhbWUAAAD+"
+#> [1] "WAoAAAADAAQGAgADBQAAAAAFVVRGLTgAAAMTAAAAAAAABAIAAAABAAQACQAAAAVuYW1lcwAAABAAAAAAAAAEAgAAAAEABAAJAAAACXJvdy5uYW1lcwAAAA0AAAAAAAAEAgAAAAEABAAJAAAABWNsYXNzAAAAEAAAAAEABAAJAAAACmRhdGEuZnJhbWUAAAD+"
 base64enc("secret base", url = TRUE)
 #> [1] "c2VjcmV0IGJhc2U"
 ```

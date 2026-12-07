@@ -12,9 +12,11 @@ import this file (`.claude/` is gitignored).
 
 ``` r
 
-source("tests/tests.R")         # run the full suite (single-file minitest)
-devtools::document()            # roxygen2 -> man/, NAMESPACE
-rmarkdown::render("README.Rmd") # rebuild README
+devtools::test()                   # run the full testthat suite
+devtools::test(filter = "^secret") # run hash tests
+devtools::test(filter = "^base", desc = "JSON enforces its nesting limit") # one test block
+devtools::document()               # roxygen2 -> man/, NAMESPACE
+rmarkdown::render("README.Rmd")    # rebuild README
 ```
 
 ``` bash
@@ -26,8 +28,8 @@ R CMD INSTALL .
 ## Formatter
 
 Air, configured in `air.toml`: width 100, 2-space indent,
-`persistent-line-breaks = false`. **`tests/` is excluded** — don’t
-reformat `tests/tests.R`.
+`persistent-line-breaks = false`. Run `air format .` after editing R
+sources or tests.
 
 ## Two-layer architecture
 
@@ -75,16 +77,24 @@ reformat `tests/tests.R`.
 
 ## Testing
 
-Single-file custom “minitest” framework defined at the top of
-`tests/tests.R`: `test_library()`, `test_true()`, `test_null()`,
-`test_type()`, `test_equal()`, `test_identical()`, `test_error()` (with
-`containing =` for fixed-string message matching).
+testthat edition 3 runs through `tests/testthat.R`. Tests are organized
+by source module: `test-secret.R` for hashes, `test-base.R` for encoding
+and serialization, and `test-locale.R` for locale stability. Shared
+file-hashing and snapshot-normalization helpers live in
+`helper-hash-file.R`. Do not enable parallel testing because the locale
+tests modify process-wide state.
 
-Test vectors: NIST known answers for the SHA functions; Bitcoin test
-vectors for Base58Check. All parameter combinations, error handling,
-serialization, and file operations are covered. Platform-specific tests
-(e.g. Unix file permissions) run conditionally. `R CMD check` runs the
-suite automatically.
+All error assertions use `expect_snapshot(error = TRUE)`; reviewed
+snapshots live in `tests/testthat/_snaps/`. After an intentional
+error-message change, run `devtools::test()`, review every generated
+`.new.md` diff, and only then accept it with
+[`testthat::snapshot_accept()`](https://testthat.r-lib.org/reference/snapshot_accept.html).
+Never bulk-accept unreviewed snapshots.
+
+Test vectors include NIST known answers for SHA functions, Bitcoin
+vectors for Base58Check, and RFC 8949 vectors for CBOR.
+Platform-specific tests and locale-dependent coverage run conditionally.
+`R CMD check` runs the suite automatically.
 
 ## Packaging notes
 
