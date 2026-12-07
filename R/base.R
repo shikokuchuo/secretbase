@@ -225,11 +225,14 @@ jsonenc <- function(x) .Call(secretbase_jsonenc, x)
 #'
 #' @section RFC 8259 non-conformance:
 #' \itemize{
-#'   \item Invalid JSON returns an empty list.
+#'   \item Invalid JSON returns an empty list, so a top-level empty array is
+#'     indistinguishable from a failed decode.
+#'   \item NUL escapes (`\\u0000`) are unsupported because R strings cannot
+#'     contain NUL.
 #'   \item Duplicate keys are preserved.
 #'   \item Some non-standard numbers are accepted. Invalid escapes are output
 #'     literally, and incomplete Unicode escapes are tolerated.
-#'   \item Nesting is limited to 512 levels.
+#'   \item Nesting is limited to 512 levels; deeper input raises an error.
 #' }
 #'
 #' @param x a character string or raw vector containing JSON data.

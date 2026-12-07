@@ -417,6 +417,7 @@ test_identical(jsondec('{"x":-}'), list()) # Invalid number (bare minus)
 test_identical(jsondec('-'), list()) # Top-level invalid number
 test_identical(jsondec('{"x":--1}'), list()) # Double minus
 test_identical(jsondec('["a'), list()) # Unterminated string in array
+test_identical(jsondec('{"a":"\\u0000"}'), list())
 paths <- c(.libPaths(), tempdir())
 test_identical(jsondec(jsonenc(paths)), as.list(paths))
 if (!(.Platform[["OS.type"]] == "windows" && getRversion() < "4.2")) {
@@ -729,6 +730,8 @@ test_identical(yamldec("a: >\n  one\n  \ttwo\n  three\n"), list(a = "one\n\ttwo\
 test_identical(yamldec('a: >-\n\n  one\n  two\n\n\n  three\n\n'), list(a = "\none two\n\nthree"))
 lc_numeric <- Sys.getlocale("LC_NUMERIC")
 if (nzchar(suppressWarnings(Sys.setlocale("LC_NUMERIC", "de_DE.UTF-8")))) {
+  test_identical(jsondec('{"a": 1.5}'), list(a = 1.5))
+  test_identical(jsonenc(1.5), "1.5")
   test_identical(yamldec("a: 1.5"), list(a = 1.5))
   test_identical(yamlenc(1.5), "1.5\n")
 }
